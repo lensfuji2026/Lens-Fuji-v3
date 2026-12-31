@@ -729,7 +729,9 @@ function mergePending(serverRows, pending) {
       rows.push(p);
       return;
     }
-    if (!rows.some(function (r) { return !r._local && rentalKey(r) === rentalKey(p); })) rows.push(p);
+    const at = rows.findIndex(function (r) { return !r._local && rentalKey(r) === rentalKey(p); });
+    if (at < 0) rows.push(p);
+    else if (!(Number(rows[at].total) > 0) && Number(p.total) > 0) rows[at] = p; // Sheet mới ghi được nửa đơn: giữ bản trên máy để gửi lại
   });
   return rows;
 }
@@ -794,11 +796,13 @@ function calcDays(sDate, sTime, eDate, eTime) {
   return { hours: Math.round(diffHours * 10) / 10, days: Math.max(0.5, days) };
 }
 
-// Nhóm máy theo đúng ô chọn cột BODY / LENS / PHỤ KIỆN trên Sheet. Máy có giá mà không có trong ô chọn nào thì ẩn.
+// Nhóm máy theo đúng ô chọn cột BODY / LENS / PHỤ KIỆN trên Sheet. Máy mới có giá mà chưa có trong ô chọn thì đoán theo tên, không ẩn.
 function deviceGroup(name) {
   const has = function (k) { return (state.options[k] || []).some(function (x) { return x.toLowerCase() === name.toLowerCase(); }); };
-  if (!(state.options.body || []).length) return isLensName(name) ? 'lens' : 'body';
-  return has('body') ? 'body' : has('lens') ? 'lens' : has('acc') ? 'acc' : '';
+  if (has('body')) return 'body';
+  if (has('lens')) return 'lens';
+  if (has('acc') || /^(tripod|pin|thẻ|flash|sạc|hắt|đèn|filter|túi|dây|đầu đọc)(\s|$)/i.test(name)) return 'acc';
+  return isLensName(name) ? 'lens' : 'body';
 }
 
 function rebuildDevices() {
