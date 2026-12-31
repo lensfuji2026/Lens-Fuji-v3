@@ -650,21 +650,22 @@
   </div>
 
   <div id="modal-receipt" class="fixed inset-0 z-[60] hidden bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="paper rounded-2xl w-full max-w-sm shadow-2xl border-2 border-brand-accent/30 overflow-hidden">
-      <div class="p-5 space-y-4">
-        <div class="text-center space-y-1 border-b border-dashed border-stone-300 pb-3.5">
-          <img src="icon-192.png" alt="Lens Fuji" width="64" height="64" class="w-16 h-16 mx-auto rounded-2xl" />
-          <h3 class="font-black text-base tracking-wide text-brand-ink pt-1">LENS FUJI</h3>
-          <p class="text-[11px] font-bold uppercase tracking-widest text-brand-accent">Biên nhận xác nhận giữ lịch</p>
+    <div class="paper rounded-2xl w-full max-w-sm shadow-2xl border-2 border-brand-accent/30 overflow-hidden" style="display:flex;flex-direction:column;max-height:calc(100dvh - 32px)">
+      <div style="overflow-y:auto;min-height:0;flex:1 1 auto">
+        <img id="receipt-img" alt="Biên nhận giữ lịch" class="hidden" style="width:100%;height:auto" />
+        <div id="receipt-fallback" class="p-5 space-y-4">
+          <div class="text-center space-y-1 border-b border-dashed border-stone-300 pb-3.5">
+            <h3 class="font-black text-base tracking-wide text-brand-ink pt-1">LENS FUJI</h3>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-brand-accent">Biên nhận xác nhận giữ lịch</p>
+          </div>
+          <div id="receipt-body" class="space-y-2 text-xs"></div>
         </div>
-        <div id="receipt-body" class="space-y-2 text-xs"></div>
-        <div class="pt-2 border-t border-dashed border-stone-300 text-center">
-          <p class="text-[10px] text-brand-muted">Cảm ơn bạn đã tin tưởng Lens Fuji ❤️<br/>Vui lòng mang theo CCCD khi nhận thiết bị.</p>
-        </div>
-        <div class="flex items-center gap-2 pt-1">
-          <button type="button" id="btn-copy-receipt" class="flex-1 h-10 rounded-xl bg-brand-ink text-white text-xs font-bold flex items-center justify-center gap-1.5"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>Copy gửi khách</button>
-          <button type="button" data-close-modal="modal-receipt" class="h-10 px-4 rounded-xl border border-brand-border bg-white text-xs font-bold">Đóng</button>
-        </div>
+      </div>
+      <div class="p-3 border-t border-dashed border-stone-300" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none">
+        <button type="button" id="btn-send-receipt" class="h-10 rounded-xl bg-brand-ink text-white text-xs font-bold" style="grid-column:1/-1">Gửi hình cho khách</button>
+        <button type="button" id="btn-save-receipt" class="h-10 px-3 rounded-xl border border-brand-border bg-white text-xs font-bold">Tải hình</button>
+        <button type="button" id="btn-copy-receipt" class="h-10 px-3 rounded-xl border border-brand-border bg-white text-xs font-bold">Copy chữ</button>
+        <button type="button" data-close-modal="modal-receipt" class="h-10 px-3 rounded-xl border border-brand-border bg-white text-xs font-bold" style="grid-column:1/-1">Đóng</button>
       </div>
     </div>
   </div>
@@ -1767,7 +1768,118 @@ function showReceiptModal(r) {
     'Trả: ' + fmtDateVN(r.endDate) + ' ' + r.endTime + ' (' + r.returnPlace + ')',
     'Tổng: ' + totalTxt
   ].concat(money.map(function (x) { return x[0] + ': ' + x[1]; }), 'Vui lòng mang theo CCCD khi nhận thiết bị. Cảm ơn bạn!').filter(Boolean).join('\n');
+  const at = function (d, t, place) { return [fmtDateVN(d), t].filter(Boolean).join(' ') + (place ? '\n' + place : ''); };
+  const rows = [['Khách', cust]];
+  if (r.customerPhone) rows.push(['SĐT', r.customerPhone]);
+  rows.push(['Thiết bị', [r.body, r.lens, r.acc1, r.acc2].filter(Boolean).join('\n') || gear],
+    ['Nhận máy', at(r.startDate, r.startTime, r.pickupPlace)], ['Trả máy', at(r.endDate, r.endTime, r.returnPlace)]);
+  showReceiptImage(rows, totalTxt, money, cust);
   openModal('modal-receipt');
+}
+
+// ===== BIÊN NHẬN DẠNG HÌNH =====
+let receiptPic = null, receiptSeq = 0;
+function showReceiptImage(rows, total, money, cust) {
+  const seq = ++receiptSeq, img = document.getElementById('receipt-img'), text = document.getElementById('receipt-fallback');
+  receiptPic = null;
+  img.classList.add('hidden'); text.classList.remove('hidden'); // chưa vẽ xong thì vẫn có bản chữ
+  drawReceipt(rows, total, money).then(function (cv) {
+    return new Promise(function (ok, no) { cv.toBlob(function (b) { if (b) ok({ blob: b, url: cv.toDataURL('image/png') }); else no(new Error('toBlob')); }, 'image/png'); });
+  }).then(function (p) {
+    if (seq !== receiptSeq) return; // đã mở biên nhận khác
+    const name = String(cust).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
+    receiptPic = { blob: p.blob, url: p.url, name: 'LensFuji-' + (name || 'bien-nhan') + '.png' };
+    img.src = p.url; img.classList.remove('hidden'); text.classList.add('hidden');
+  }).catch(function (e) { console.error('Biên nhận hình:', e); });
+}
+
+async function drawReceipt(rows, total, money) {
+  const FONT = '"Be Vietnam Pro", system-ui, sans-serif';
+  const wait = function (p) { return Promise.race([p, new Promise(function (ok) { setTimeout(ok, 2500); })]).catch(function () {}); };
+  await wait(Promise.all([400, 600, 700, 800].map(function (w) { return document.fonts.load(w + ' 28px "Be Vietnam Pro"', 'Biên nhận đặt ệ'); })));
+  const logo = new Image(); logo.src = 'icon-512.png';
+  await wait(logo.decode());
+  const W = 900, P = 64, TOP = 300, LH = 39;
+  const cv = document.createElement('canvas'), x = cv.getContext('2d');
+  const F = function (w, s) { x.font = w + ' ' + s + 'px ' + FONT; };
+  const wrap = function (t, w) {
+    const out = [];
+    String(t).split('\n').forEach(function (p) {
+      let l = '';
+      p.split(/\s+/).forEach(function (k) {
+        while (x.measureText(k).width > w) {
+          let n = k.length; while (n > 1 && x.measureText(k.slice(0, n)).width > w) n--;
+          if (l) { out.push(l); l = ''; }
+          out.push(k.slice(0, n)); k = k.slice(n);
+        }
+        const c = l ? l + ' ' + k : k;
+        if (x.measureText(c).width > w) { out.push(l); l = k; } else l = c;
+      });
+      out.push(l);
+    });
+    return out;
+  };
+  F(600, 28);
+  const A = rows.map(function (r) { return [r[0], wrap(r[1], W - P * 2 - 220)]; });
+  const M = money.map(function (r) { return [r[0], wrap(r[1].replace(' (hoàn khi trả máy)', '\n(hoàn khi trả máy)'), W - P * 2 - 400)]; });
+  const tall = function (a) { return a.reduce(function (s, r) { return s + r[1].length * LH + 18; }, 0); };
+  const H = TOP + 170 + tall(A) + 118 + tall(M) + 150;
+  cv.width = W; cv.height = H;
+  x.fillStyle = '#F8EFE2'; x.fillRect(0, 0, W, H);
+  // Đầu biên nhận: nền nâu đen của logo, viền lỗ phim
+  x.fillStyle = '#1D0E0D'; x.fillRect(0, 0, W, TOP);
+  if (logo.naturalWidth) x.drawImage(logo, 60, 85, 392, 345, W / 2 - 126, 20, 252, 222);
+  else { x.fillStyle = '#FBB270'; x.textAlign = 'center'; F(800, 60); x.fillText('LENS FUJI', W / 2, 155); }
+  x.fillStyle = '#F8EFE2';
+  for (let i = 0; i < 18; i++) { x.beginPath(); if (x.roundRect) x.roundRect(12 + i * 50, TOP - 38, 26, 20, 5); else x.rect(12 + i * 50, TOP - 38, 26, 20); x.fill(); }
+  let y = TOP + 74;
+  x.textAlign = 'center'; x.fillStyle = '#A64F14'; F(800, 38); x.fillText('Xác nhận giữ lịch', W / 2, y); y += 70;
+  const draw = function (a) {
+    a.forEach(function (r) {
+      x.textAlign = 'left'; x.fillStyle = '#6B5A4E'; F(400, 27); x.fillText(r[0], P, y);
+      x.textAlign = 'right'; x.fillStyle = '#1D0E0D'; F(600, 28);
+      r[1].forEach(function (l, i) { x.fillText(l, W - P, y + i * LH); });
+      y += r[1].length * LH + 18;
+    });
+  };
+  const line = function (at) { x.strokeStyle = '#D8C5AD'; x.lineWidth = 3; x.setLineDash([12, 10]); x.beginPath(); x.moveTo(P, at); x.lineTo(W - P, at); x.stroke(); x.setLineDash([]); };
+  draw(A);
+  line(y - 12); y += 48;
+  x.textAlign = 'left'; x.fillStyle = '#1D0E0D'; F(700, 34); x.fillText('Tổng', P, y);
+  x.textAlign = 'right'; x.fillStyle = '#A64F14'; F(800, 46); x.fillText(total, W - P, y + 3); y += 62;
+  draw(M);
+  line(H - 158);
+  x.textAlign = 'center'; x.fillStyle = '#1D0E0D'; F(700, 27); x.fillText('Vui lòng mang theo CCCD khi nhận thiết bị', W / 2, H - 100);
+  x.fillStyle = '#6B5A4E'; F(400, 25); x.fillText('Cảm ơn bạn đã tin tưởng Lens Fuji', W / 2, H - 58);
+  return cv;
+}
+
+function saveReceiptImage() {
+  if (!receiptPic) { showToast('Hình chưa sẵn sàng, chờ 1-2 giây rồi bấm lại nhé.', true); return; }
+  const a = document.createElement('a');
+  a.href = receiptPic.url; a.download = receiptPic.name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+// Điện thoại: mở bảng chia sẻ (Messenger, Zalo...). Máy tính: copy hình để dán thẳng vào khung chat
+const receiptTouch = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+async function sendReceiptImage() {
+  if (!receiptPic) { showToast('Hình chưa sẵn sàng, chờ 1-2 giây rồi bấm lại nhé.', true); return; }
+  const pic = receiptPic;
+  try {
+    if (receiptTouch) {
+      const f = new File([pic.blob], pic.name, { type: 'image/png' });
+      if (!navigator.canShare || !navigator.canShare({ files: [f] })) throw new Error('share');
+      await navigator.share({ files: [f] });
+    } else {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': pic.blob })]);
+      showToast('Đã copy hình, qua khung chat dán (Cmd/Ctrl + V) là gửi được.');
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return; // tự đóng bảng chia sẻ
+    saveReceiptImage();
+    showToast('Máy này không gửi thẳng được nên đã tải hình về.');
+  }
 }
 
 async function submitBooking() {
@@ -2272,6 +2384,9 @@ function bindEvents() {
   });
   document.getElementById('btn-submit-booking').addEventListener('click', submitBooking);
 
+  if (!receiptTouch) document.getElementById('btn-send-receipt').textContent = 'Copy hình để dán vào chat';
+  document.getElementById('btn-send-receipt').addEventListener('click', sendReceiptImage);
+  document.getElementById('btn-save-receipt').addEventListener('click', saveReceiptImage);
   document.getElementById('btn-copy-receipt').addEventListener('click', function () {
     const text = state.lastReceiptText;
     const done = function () { showToast('📋 Đã copy biên nhận!'); };
