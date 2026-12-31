@@ -254,6 +254,19 @@
         </div>
       </div>
 
+      <div class="bg-brand-card border border-brand-border rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div>
+          <h3 class="font-bold text-sm">💳 Đối soát chuyển khoản / tiền mặt</h3>
+          <p class="text-[10px] text-brand-muted">Tính theo tháng khách nhận máy. Không gồm cọc thế chân vì phải hoàn lại khách.</p>
+        </div>
+        <div id="pay-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+        <div id="pay-hint" class="hidden space-y-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200"></div>
+        <details id="pay-cash-box" class="rounded-xl border border-brand-border">
+          <summary id="pay-cash-title" class="px-3 py-2.5 text-xs font-bold cursor-pointer">Danh sách tiền mặt</summary>
+          <div id="pay-cash-list" class="px-3 pb-3 space-y-1.5 max-h-80 overflow-y-auto"></div>
+        </details>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
         <div class="bg-brand-card border border-brand-border rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -268,6 +281,7 @@
             <input type="text" inputmode="numeric" id="extra-amount-input" placeholder="Số tiền" class="w-28 h-9 px-2.5 rounded-xl border border-brand-border bg-stone-50 text-xs font-semibold tabular-nums" />
             <button type="button" id="btn-add-extra" class="h-9 px-3 rounded-xl bg-brand-ok text-white text-xs font-bold shrink-0">Thêm</button>
           </div>
+          <label class="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" id="extra-cash" class="w-4 h-4" /> 💵 Thu bằng tiền mặt</label>
           <div id="extra-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
         </div>
 
@@ -486,7 +500,17 @@
         <div class="bg-blue-50/60 p-3 rounded-xl border border-blue-200 space-y-1.5">
           <label for="bk-hold" class="block text-[11px] font-bold text-blue-900">📅 Cọc giữ lịch <span class="font-semibold">(thành tiền vẫn giữ nguyên)</span></label>
           <input type="text" inputmode="numeric" id="bk-hold" value="0" class="w-full h-9 px-2.5 rounded-lg border border-blue-300 bg-white text-xs font-extrabold text-blue-900 tabular-nums" />
+          <label class="flex items-center gap-2 py-1 text-xs font-semibold text-blue-900"><input type="checkbox" id="bk-hold-cash" class="w-4 h-4" /> 💵 Khách cọc giữ lịch bằng tiền mặt</label>
           <p id="bk-hold-remain" class="text-[11px] font-semibold text-blue-900 tabular-nums"></p>
+        </div>
+
+        <div class="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200 space-y-1.5">
+          <label for="bk-pay" class="block text-[11px] font-bold text-emerald-900">💰 Thanh toán <span id="bk-pay-hint" class="font-semibold"></span></label>
+          <select id="bk-pay" class="w-full h-9 px-2.5 rounded-lg border border-emerald-300 bg-white text-xs font-semibold">
+            <option value="">Chưa thu đủ</option>
+            <option value="ck">Đã thu đủ – chuyển khoản</option>
+            <option value="cash">Đã thu đủ – tiền mặt</option>
+          </select>
         </div>
 
         <div class="bg-amber-50/60 p-3 rounded-xl border border-amber-200 space-y-2">
@@ -849,25 +873,26 @@ function calcTotal(sum, discountPct, name) { return Math.round(sum * (isCtv(name
 
 function isCancelled(r) { return /hủy|huỷ|cancel/i.test(String(r.status || '')); }
 // Cọc được ghi trong cột NOTE của Sheet bằng các thẻ dưới đây, nên máy nào mở app cũng thấy như nhau:
-//   [GIỮ LỊCH: 300.000]  [ĐÃ THU ĐỦ]  [CỌC TM: 500.000]  [CỌC TB: Laptop Dell]  [ĐÃ HOÀN CỌC]
+//   [GIỮ LỊCH: 300.000]  [GIỮ LỊCH: 300.000 - TIỀN MẶT]  [ĐÃ THU ĐỦ]  [ĐÃ THU ĐỦ: TIỀN MẶT]
+//   (không ghi TIỀN MẶT nghĩa là chuyển khoản)  [CỌC TM: 500.000]  [CỌC TB: Laptop Dell]  [ĐÃ HOÀN CỌC]
 const DEPOSIT_TAG = /\[?\s*CỌC\s*TM\s*:\s*([\d.,]+)\s*(k\b)?\s*đ?\s*\]?/i;
-const HOLD_TAG = /\[\s*GIỮ\s*LỊCH\s*:\s*([\d.,]+)\s*(k\b)?\s*đ?\s*\]/i;
+const HOLD_TAG = /\[\s*GIỮ\s*LỊCH\s*:\s*([\d.,]+)\s*(k\b)?\s*đ?\s*(?:-\s*(TIỀN\s*MẶT|TM))?\s*\]/i;
 const ITEM_TAG = /\[\s*CỌC\s*TB\s*:\s*([^\]]*)\]/i;
-const PAID_TAG = /\[\s*ĐÃ\s*THU\s*ĐỦ\s*\]/i;
+const PAID_TAG = /\[\s*ĐÃ\s*THU\s*ĐỦ\s*(?::\s*(?:(TIỀN\s*MẶT|TM)|CK))?\s*\]/i;
 const REFUND_TAG = /\[\s*ĐÃ\s*HOÀN\s*CỌC\s*\]/i;
 function tagMoney(note, tag) { const m = note.match(tag); return m ? parseMoneyInput(m[1]) * (m[2] ? 1000 : 1) : 0; }
 function parseNote(raw) {
   const note = String(raw || '').normalize('NFC');
-  const item = note.match(ITEM_TAG);
+  const item = note.match(ITEM_TAG), hold = note.match(HOLD_TAG), paid = note.match(PAID_TAG);
   const text = [HOLD_TAG, PAID_TAG, DEPOSIT_TAG, ITEM_TAG, REFUND_TAG]
     .reduce(function (t, tag) { return t.replace(tag, ' '); }, note)
     .replace(/[ \t]+/g, ' ').trim();
-  return { hold: tagMoney(note, HOLD_TAG), paid: PAID_TAG.test(note), cash: tagMoney(note, DEPOSIT_TAG), item: item ? item[1].trim() : '', refunded: REFUND_TAG.test(note), text: text };
+  return { hold: tagMoney(note, HOLD_TAG), holdCash: !!(hold && hold[3]), paid: !!paid, paidCash: !!(paid && paid[1]), cash: tagMoney(note, DEPOSIT_TAG), item: item ? item[1].trim() : '', refunded: REFUND_TAG.test(note), text: text };
 }
 function buildNote(n) {
   return [
-    n.hold > 0 ? '[GIỮ LỊCH: ' + fmtNumberDot(n.hold) + ']' : '',
-    n.paid ? '[ĐÃ THU ĐỦ]' : '',
+    n.hold > 0 ? '[GIỮ LỊCH: ' + fmtNumberDot(n.hold) + (n.holdCash ? ' - TIỀN MẶT' : '') + ']' : '',
+    n.paid ? (n.paidCash ? '[ĐÃ THU ĐỦ: TIỀN MẶT]' : '[ĐÃ THU ĐỦ]') : '',
     n.cash > 0 ? '[CỌC TM: ' + fmtNumberDot(n.cash) + ']' : '',
     n.item ? '[CỌC TB: ' + n.item.replace(/[\[\]]/g, '') + ']' : '',
     n.refunded && (n.cash > 0 || n.item) ? '[ĐÃ HOÀN CỌC]' : '',
@@ -877,10 +902,23 @@ function buildNote(n) {
 function getCashDepositAmount(r) { return parseNote(r.note).cash; }
 function hasSecurity(r) { const n = parseNote(r.note); return n.cash > 0 || !!n.item; }
 function isRefunded(r) { return parseNote(r.note).refunded || !!state.refundedDeposits[getDepositKey(r)]; }
+// Trạng thái nào nghĩa là khách đã trả đủ
+const CASH_STATUS = 'Tiền mặt full';
+function statusPaid(st) { return /full|^done$/i.test(String(st || '').trim()); }
+function statusCash(st) { return /tiền mặt/i.test(String(st || '').normalize('NFC')); }
+// Tách tiền của một đơn: cọc giữ lịch, phần còn lại, mỗi phần chuyển khoản hay tiền mặt; và phần chưa thu.
+function orderPayments(r) {
+  const n = parseNote(r.note), total = Math.max(0, Number(r.total) || 0);
+  const hold = Math.min(n.hold, total), rest = total - hold, list = [];
+  if (hold > 0) list.push({ what: 'Cọc giữ lịch', cash: n.holdCash, amount: hold });
+  const paid = n.paid || statusPaid(r.status);
+  if (paid && rest > 0) list.push({ what: hold > 0 ? 'Phần còn lại' : 'Cả đơn', cash: n.paidCash || statusCash(r.status), amount: rest });
+  return { list: list, unpaid: paid ? 0 : rest };
+}
 // Còn phải thu khi khách nhận máy. null = không cần nhắc; amount null = đã cọc nhưng chưa ghi số.
 function amountDue(r) {
   const n = parseNote(r.note), st = String(r.status || '').trim();
-  if (isCancelled(r) || n.paid || /full|^done$/i.test(st)) return null;
+  if (isCancelled(r) || n.paid || statusPaid(st)) return null;
   const total = Number(r.total) || 0;
   if (n.hold > 0) return total > n.hold ? { amount: total - n.hold } : null;
   if (/^chưa ck/i.test(st)) return total > 0 ? { amount: total } : null;
@@ -1026,7 +1064,7 @@ async function deleteFinance(kind, map, storageKey, month, i) {
   renderReport();
 }
 
-async function syncFromSheet(showAlertModal) {
+async function syncFromSheet(showAlertModal, quiet) {
   const url = apiConfig().url, key = apiConfig().key;
   const statusEl = document.getElementById('settings-status');
 
@@ -1066,7 +1104,7 @@ async function syncFromSheet(showAlertModal) {
     if (push.errors.length) throw new Error('chưa đẩy được ' + push.errors.length + ' mục — ' + push.errors[0]);
     const msg = (push.sent ? 'Đã đẩy ' + push.sent + ' mục về Sheet lúc ' : 'Đồng bộ thành công lúc ') + hhmm + ' (' + state.rentals.length + ' đơn).';
     if (statusEl) { statusEl.className = 'p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800'; statusEl.textContent = msg; }
-    showToast('✅ ' + msg);
+    if (!quiet || push.sent) showToast('✅ ' + msg);
   } catch (err) {
     const msg = err instanceof TypeError ? 'Không kết nối được Sheet, dữ liệu vẫn lưu trên máy.' : 'Lỗi đồng bộ: ' + String(err.message || err);
     updateSyncBadge();
@@ -1077,6 +1115,15 @@ async function syncFromSheet(showAlertModal) {
     state.syncing = false;
     if (state.syncAgain) { state.syncAgain = false; syncFromSheet(true); }
   }
+}
+
+// Tự lấy dữ liệu mới khi mở app, khi quay lại app và khi có mạng lại, để không nhìn nhầm lịch cũ
+let lastAutoSync = 0;
+function autoSync() {
+  const api = apiConfig();
+  if (!api.url || !api.key || Date.now() - lastAutoSync < 60000) return;
+  lastAutoSync = Date.now();
+  syncFromSheet(true, true);
 }
 
 function devicePrefill(name) {
@@ -1251,10 +1298,12 @@ function departRowHtml(r) {
   const due = amountDue(r), idx = state.rentals.indexOf(r);
   if (due) {
     return orderRowHtml(r, '<div class="shrink-0 text-right space-y-1"><div class="text-[11px] font-extrabold text-brand-bad tabular-nums">' + (due.amount === null ? 'Chưa ghi<br>số đã cọc' : 'Thu ' + fmtMoney(due.amount)) + '</div>' +
-      '<button type="button" data-paid-idx="' + idx + '" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-brand-ok text-white">Đã thu đủ</button></div>');
+      '<div class="text-[10px] text-brand-muted">Đã thu bằng</div><div class="flex gap-1 justify-end">' +
+      '<button type="button" data-paid-idx="' + idx + '" data-pay="ck" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-brand-ok text-white">CK</button>' +
+      '<button type="button" data-paid-idx="' + idx + '" data-pay="cash" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-amber-600 text-white">Tiền mặt</button></div></div>');
   }
   if (!parseNote(r.note).paid) return orderRowHtml(r);
-  return orderRowHtml(r, '<button type="button" data-paid-idx="' + idx + '" class="shrink-0 px-2 py-1.5 rounded-lg text-[11px] font-bold bg-stone-100 text-brand-muted">✓ Đã thu đủ</button>');
+  return orderRowHtml(r, '<button type="button" data-paid-idx="' + idx + '" class="shrink-0 px-2 py-1.5 rounded-lg text-[11px] font-bold bg-stone-100 text-brand-muted">✓ Đã thu ' + (parseNote(r.note).paidCash ? 'tiền mặt' : 'CK') + '</button>');
 }
 function depositSummary(list) {
   const cash = list.reduce(function (sum, r) { return sum + getCashDepositAmount(r); }, 0);
@@ -1328,7 +1377,7 @@ function renderDailyOps() {
 function populateBookingDropdowns() {
   document.getElementById('bk-acc').innerHTML = '<option value="">Không phụ kiện</option>' + state.devices.filter(function (d) { return d.group === 'acc'; })
     .map(function (d) { return '<option value="' + esc(d.name) + '">' + esc(d.name) + '</option>'; }).join('');
-  [['bk-status', 'status', ['Đã cọc', 'Đã giao', 'Đã CK full', 'Đã chốt', 'Đã hủy']], ['bk-pickup', 'pickupPlace', ['Tại shop', 'Ship']], ['bk-return', 'returnPlace', ['Tại shop', 'Ship']]].forEach(function (x) {
+  [['bk-status', 'status', ['Đã cọc', 'Đã giao', 'Đã CK full', CASH_STATUS, 'Đã chốt', 'Đã hủy']], ['bk-pickup', 'pickupPlace', ['Tại shop', 'Ship']], ['bk-return', 'returnPlace', ['Tại shop', 'Ship']]].forEach(function (x) {
     const list = (state.options[x[1]] || []).length ? state.options[x[1]] : x[2];
     document.getElementById(x[0]).innerHTML = list.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('');
   });
@@ -1395,11 +1444,17 @@ function bookingConflicts() {
 function setDepositFields(note) {
   const n = parseNote(note);
   document.getElementById('bk-hold').value = fmtNumberDot(n.hold);
+  document.getElementById('bk-hold-cash').checked = n.holdCash;
   document.getElementById('bk-sec-type').value = n.cash > 0 ? 'cash' : (n.item ? 'item' : '');
   document.getElementById('bk-cash-deposit').value = n.cash > 0 ? fmtNumberDot(n.cash) : '';
   document.getElementById('bk-sec-item').value = n.item;
   document.getElementById('bk-note').value = n.text;
   toggleSecurityFields();
+}
+// Ô Thanh toán đi cùng Trạng thái: chọn "Đã CK full" / "Tiền mặt full" thì tự đổi theo
+function setPayField(status, note) {
+  const n = parseNote(note);
+  document.getElementById('bk-pay').value = n.paidCash || statusCash(status) ? 'cash' : (n.paid || statusPaid(status) ? 'ck' : '');
 }
 function toggleSecurityFields() {
   const type = document.getElementById('bk-sec-type').value;
@@ -1409,7 +1464,8 @@ function toggleSecurityFields() {
 function updateHoldRemain() {
   const hold = parseMoneyInput(document.getElementById('bk-hold').value);
   const total = parseMoneyInput(document.getElementById('bk-total').value);
-  const paid = state.editingRental && parseNote(state.editingRental.note).paid;
+  const paid = !!document.getElementById('bk-pay').value;
+  document.getElementById('bk-pay-hint').textContent = hold > 0 && hold < total ? '(phần còn lại ' + fmtMoney(total - hold) + ')' : '(cả đơn)';
   document.getElementById('bk-hold-remain').textContent = !hold ? 'Để 0 nếu khách không cọc giữ lịch.' :
     paid ? 'Đã thu đủ phần còn lại.' :
     hold < total ? 'Còn thu khi nhận máy: ' + fmtMoney(total - hold) : 'Số cọc phải nhỏ hơn thành tiền.';
@@ -1576,6 +1632,7 @@ function openBookingModal(prefill) {
     pickOption('bk-return', 'Tại shop');
     recalcBookingModal();
   }
+  setPayField(document.getElementById('bk-status').value, state.editingRental ? state.editingRental.note : '');
   updateConflictWarning();
   updateHoldRemain();
   openModal('modal-booking');
@@ -1605,11 +1662,11 @@ function showReceiptModal(r) {
   const phone = r.customerPhone || '—';
   const totalTxt = fmtMoney(r.total);
   const n = parseNote(r.note), total = Number(r.total) || 0;
-  const paid = n.paid || /full|^done$/i.test(String(r.status || '').trim());
+  const paid = n.paid || statusPaid(r.status);
   // Thành tiền giữ nguyên; bên dưới ghi rõ đã cọc bao nhiêu, còn bao nhiêu
   const money = [];
-  if (n.hold > 0) money.push(['Đã cọc giữ lịch', fmtMoney(n.hold)]);
-  if (paid) money.push(['Thanh toán', 'Đã thanh toán đủ']);
+  if (n.hold > 0) money.push(['Đã cọc giữ lịch', fmtMoney(n.hold) + (n.holdCash ? ' (tiền mặt)' : '')]);
+  if (paid) money.push(['Thanh toán', 'Đã thanh toán đủ' + (n.paidCash || statusCash(r.status) ? ' (tiền mặt)' : '')]);
   else if (n.hold > 0) money.push(['Còn thanh toán khi nhận máy', fmtMoney(total - n.hold)]);
   if (n.cash > 0) money.push(['Cọc thế chân', fmtMoney(n.cash) + ' (hoàn khi trả máy)']);
   if (n.item) money.push(['Cọc thế chân', n.item + ' (hoàn khi trả máy)']);
@@ -1654,8 +1711,14 @@ async function submitBooking() {
     hold: parseMoneyInput(document.getElementById('bk-hold').value),
     cash: secType === 'cash' ? parseMoneyInput(document.getElementById('bk-cash-deposit').value) : 0,
     item: secType === 'item' ? document.getElementById('bk-sec-item').value.trim() : '',
-    text: document.getElementById('bk-note').value.trim(), paid: false, refunded: false
+    text: document.getElementById('bk-note').value.trim(), refunded: false
   };
+  const status = document.getElementById('bk-status').value;
+  const pay = document.getElementById('bk-pay').value || (statusPaid(status) ? 'ck' : '');
+  dep.holdCash = dep.hold > 0 && document.getElementById('bk-hold-cash').checked;
+  dep.paidCash = pay === 'cash';
+  // Trạng thái đã nói rõ là trả đủ bằng CK thì khỏi ghi thêm vào ghi chú
+  dep.paid = pay === 'cash' || (pay === 'ck' && !statusPaid(status));
   if (!(dur.days > 0)) return showToast('Ngày giờ trả phải sau ngày giờ nhận.', true);
   if (bodyVal === 'Không body' && lensVal === 'Không lấy lens') return showToast('Chọn ít nhất 1 body hoặc lens.', true);
   if (!document.getElementById('bk-customer-name').value.trim() && !document.getElementById('bk-customer-phone').value.trim()) return showToast('Nhập tên khách hoặc số điện thoại.', true);
@@ -1666,7 +1729,7 @@ async function submitBooking() {
   let noteText = buildNote(dep);
   if (editing) {
     const old = parseNote(editing.note);
-    dep.paid = old.paid;
+    if (old.paid && pay === 'ck') dep.paid = true;
     dep.refunded = old.refunded && old.cash === dep.cash && old.item === dep.item;
     // Không đụng gì tới cọc và ghi chú thì giữ nguyên văn ghi chú trên Sheet
     noteText = buildNote(dep) === buildNote(old) ? editing.note : buildNote(dep);
@@ -1716,6 +1779,46 @@ async function submitBooking() {
   renderAll();
   showReceiptModal(rental);
   if (saved) autoPush();
+}
+
+function renderPayments(rentals, extras) {
+  const sum = { ck: 0, ckN: 0, cash: 0, cashN: 0, unpaid: 0, unpaidN: 0 };
+  const cashRows = [];
+  const add = function (cash, amount, row) {
+    sum[cash ? 'cash' : 'ck'] += amount;
+    sum[cash ? 'cashN' : 'ckN']++;
+    if (cash) cashRows.push(row);
+  };
+  rentals.forEach(function (r) {
+    const p = orderPayments(r);
+    p.list.forEach(function (x) { add(x.cash, x.amount, { r: r, date: r.startDate, label: r.customerName || r.customerPhone || 'Khách hàng', what: x.what, amount: x.amount }); });
+    if (p.unpaid > 0) { sum.unpaid += p.unpaid; sum.unpaidN++; }
+  });
+  extras.forEach(function (x) {
+    const amount = Number(x.amount) || 0, cash = /\[\s*(TIỀN\s*MẶT|TM)\s*\]/i.test(String(x.name).normalize('NFC'));
+    if (amount > 0) add(cash, amount, { date: '', label: x.name, what: 'Extra', amount: amount });
+  });
+  const card = function (title, value, count, note, cls) {
+    return '<div class="p-3 rounded-xl border ' + cls + '"><div class="text-[11px] font-semibold">' + title + '</div><div class="text-lg font-extrabold tabular-nums mt-0.5">' + fmtMoney(value) + '</div><div class="text-[10px]">' + count + ' ' + note + '</div></div>';
+  };
+  document.getElementById('pay-summary').innerHTML =
+    card('🏦 Chuyển khoản', sum.ck, sum.ckN, 'giao dịch', 'bg-blue-50 border-blue-200 text-blue-900') +
+    card('💵 Tiền mặt (cần CK lại)', sum.cash, sum.cashN, 'giao dịch', 'bg-amber-50 border-amber-200 text-amber-900') +
+    card('⏳ Chưa thu', sum.unpaid, sum.unpaidN, 'đơn', 'bg-stone-50 border-brand-border text-brand-ink');
+  cashRows.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  document.getElementById('pay-cash-title').textContent = 'Danh sách tiền mặt: ' + cashRows.length + ' giao dịch · ' + fmtMoney(sum.cash);
+  document.getElementById('pay-cash-list').innerHTML = cashRows.map(function (x) {
+    const inner = '<span class="min-w-0"><span class="block font-bold truncate">' + esc(x.label) + '</span><span class="block text-[11px] text-brand-muted">' + esc([x.date ? fmtDateVN(x.date) : '', x.what].filter(Boolean).join(' · ')) + '</span></span><span class="font-extrabold tabular-nums shrink-0">' + fmtMoney(x.amount) + '</span>';
+    const cls = 'w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-amber-50/60 border border-amber-100 text-xs text-left';
+    return x.r ? '<button type="button" data-order-idx="' + state.rentals.indexOf(x.r) + '" class="' + cls + '">' + inner + '</button>' : '<div class="' + cls + '">' + inner + '</div>';
+  }).join('') || '<div class="text-center text-[11px] text-brand-muted py-3">Chưa có khoản tiền mặt nào.</div>';
+  // Đơn có nhắc tiền mặt trong ghi chú nhưng chưa tick: đang bị tính là chuyển khoản hoặc chưa thu
+  const maybe = rentals.filter(function (r) {
+    return /tiền mặt|cash/i.test(parseNote(r.note).text) && !orderPayments(r).list.some(function (x) { return x.cash; });
+  });
+  const hint = document.getElementById('pay-hint');
+  hint.classList.toggle('hidden', !maybe.length);
+  hint.innerHTML = maybe.length ? '<div class="text-[11px] font-bold text-amber-900">' + maybe.length + ' đơn có ghi "tiền mặt" trong ghi chú nhưng chưa tick. Bấm vào để sửa:</div>' + maybe.map(function (r) { return orderRowHtml(r); }).join('') : '';
 }
 
 function renderReport() {
@@ -1773,6 +1876,7 @@ function renderReport() {
   document.getElementById('kpi-net-profit').className = 'text-lg sm:text-xl font-extrabold mt-1 tabular-nums ' + (netProfit >= 0 ? 'text-brand-ok' : 'text-brand-bad');
   document.getElementById('kpi-margin').textContent = 'Biên: ' + margin + '%';
 
+  renderPayments(validRentals, extras);
   document.getElementById('extra-total-badge').textContent = fmtMoney(extraTotal);
   document.getElementById('cost-total-badge').textContent = fmtMoney(costTotal);
 
@@ -1874,7 +1978,10 @@ function bindEvents() {
       n.refunded = !isRefunded(r);
       delete state.refundedDeposits[getDepositKey(r)];
       lsSet(STORAGE_REFUNDED, state.refundedDeposits);
-    } else n.paid = !n.paid;
+    } else {
+      n.paid = !n.paid;
+      n.paidCash = n.paid && t.getAttribute('data-pay') === 'cash';
+    }
     applyEdit(r, { note: buildNote(n) });
     renderAll();
     if (saveSnapshot()) autoPush();
@@ -1914,7 +2021,20 @@ function bindEvents() {
     state.editingRental = null;
     saveSnapshot(); closeModal('modal-booking'); renderAll();
   });
-  document.getElementById('bk-status').addEventListener('change', updateConflictWarning);
+  document.getElementById('bk-status').addEventListener('change', function () {
+    if (statusPaid(this.value) && !/^done$/i.test(this.value)) document.getElementById('bk-pay').value = statusCash(this.value) ? 'cash' : 'ck';
+    updateConflictWarning();
+    updateHoldRemain();
+  });
+  document.getElementById('bk-pay').addEventListener('change', function () {
+    const st = document.getElementById('bk-status');
+    const has = function (v) { return Array.from(st.options).some(function (o) { return o.value === v; }); };
+    if (/full$/i.test(st.value)) {
+      const to = this.value === 'cash' ? CASH_STATUS : this.value === 'ck' ? 'Đã CK full' : 'Đã cọc';
+      if (has(to)) st.value = to;
+    }
+    updateHoldRemain();
+  });
 
   document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
     btn.addEventListener('click', function () { closeModal(btn.getAttribute('data-close-modal')); });
@@ -2104,7 +2224,9 @@ function bindEvents() {
     const amount = parseMoneyInput(document.getElementById('extra-amount-input').value);
     if (!name || amount <= 0) return showToast('Nhập tên dịch vụ và số tiền > 0.', true);
     if (!state.extrasByMonth[state.reportMonth]) state.extrasByMonth[state.reportMonth] = [];
-    state.extrasByMonth[state.reportMonth].push({ name: name, amount: amount, _local: true });
+    const isCash = document.getElementById('extra-cash').checked;
+    state.extrasByMonth[state.reportMonth].push({ name: name + (isCash ? ' [TIỀN MẶT]' : ''), amount: amount, _local: true });
+    document.getElementById('extra-cash').checked = false;
     lsSet(STORAGE_EXTRAS, state.extrasByMonth);
     document.getElementById('extra-name-input').value = '';
     document.getElementById('extra-amount-input').value = '';
@@ -2170,6 +2292,10 @@ function init() {
   rebuildDevices();
   bindEvents();
   renderAll();
+  autoSync();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) autoSync(); });
+  window.addEventListener('pageshow', autoSync);
+  window.addEventListener('online', function () { lastAutoSync = 0; autoSync(); });
 }
 
 if (document.readyState === 'loading') {
