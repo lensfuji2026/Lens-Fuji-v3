@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#F7F5F0" />
+  <meta name="theme-color" content="#140C0B" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Lens Fuji" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -21,19 +21,27 @@
         extend: {
           colors: {
             brand: {
-              bg: '#F7F5F0',
-              card: '#FFFFFF',
-              border: '#E7E1D6',
-              ink: '#26231F',
-              muted: '#7B746A',
-              accent: '#B85D19',
-              ok: '#15803D',
-              okSoft: '#DCFCE7',
-              warn: '#B45309',
-              warnSoft: '#FEF3C7',
-              bad: '#B91C1C',
-              badSoft: '#FEE2E2'
-            }
+              bg: '#140C0B',
+              card: '#1F1412',
+              border: '#3D2C26',
+              ink: '#F3E6D3',
+              muted: '#B8A492',
+              accent: '#FBB270',
+              ok: '#74D39C',
+              okSoft: '#18331F',
+              warn: '#F5BE5B',
+              warnSoft: '#3B2B11',
+              bad: '#FF958A',
+              badSoft: '#45201C'
+            },
+            stone: { 50: '#271A17', 100: '#33231F', 200: '#43302A', 300: '#58423A', 400: '#A08C7C' },
+            amber: { 50: '#2B1F10', 100: '#3D2C12', 200: '#5A4118', 300: '#7A5820', 500: '#F0B04A', 600: '#B45309', 700: '#F3C06B', 800: '#F6CB82', 900: '#F9D79D', 950: '#FCE6C2' },
+            orange: { 50: '#2E1D12', 200: '#59391F', 300: '#7A4E2A', 700: '#FBB270', 950: '#FDDDBD' },
+            emerald: { 50: '#13261C', 100: '#183425', 200: '#245239', 300: '#2F6C4B', 600: '#3E9A69', 800: '#8FE0B2', 900: '#A9E9C4' },
+            blue: { 50: '#16212F', 100: '#1C2C40', 200: '#2A4463', 300: '#3A5D87', 700: '#8DBDF5', 800: '#A5CBF8', 900: '#BDD9FA' },
+            sky: { 50: '#12242C', 900: '#B5E0F5' },
+            rose: { 50: '#311A1D', 900: '#F8C3C9' },
+            red: { 50: '#2F1715', 100: '#42201D', 200: '#5E2E29', 600: '#FF958A', 700: '#FF9D92', 800: '#FFB3AA' }
           }
         }
       }
@@ -41,43 +49,66 @@
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body { background-color: #F7F5F0; color: #26231F; font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    html { background: #140C0B; color-scheme: dark; }
+    body { background-color: #140C0B; color: #F3E6D3; font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
     body > header { padding-top: env(safe-area-inset-top); }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .matrix-sticky-col { position: sticky; left: 0; z-index: 15; background: #FFFFFF; box-shadow: 2px 0 6px -2px rgba(38, 35, 31, 0.08); }
-    .matrix-sticky-head { position: sticky; left: 0; z-index: 25; background: #FAF8F4; box-shadow: 2px 0 6px -2px rgba(38, 35, 31, 0.08); }
-    /* ===== NÚT BẤM: màu lấy từ logo (nâu đen + cam đào) ===== */
-    :root { --esp: #1D0E0D; --esp2: #3A201B; --peach: #FBB270; --line: #E3D8C8; }
+    .matrix-sticky-col { position: sticky; left: 0; z-index: 15; background: #1F1412; box-shadow: 2px 0 6px -2px rgba(0,0,0,.6); }
+    .matrix-sticky-head { position: sticky; left: 0; z-index: 25; background: #271A17; box-shadow: 2px 0 6px -2px rgba(0,0,0,.6); }
+    /* ===== TÔNG BE - ĐEN - CAM theo logo ===== */
+    :root { --esp: #1D0E0D; --peach: #FBB270; --be: #F3E6D3; --line: #4A362F; --soft: #2C1E1A; }
+    body .bg-white { background-color: var(--soft); }
+    body .bg-brand-ink { background-color: #3A2620; color: var(--be); }
+    body .bg-red-700 { background-color: #8F2A20; }
+    input:not([type="checkbox"]):not([type="radio"]), select, textarea { background-color: var(--soft); }
+    input::placeholder, textarea::placeholder { color: #937F70; opacity: 1; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--peach); outline-offset: 0; }
+    input[type="checkbox"], input[type="radio"] { accent-color: var(--peach); }
+    header img { box-shadow: 0 0 0 1px var(--line); }
+    /* ===== NÚT BẤM ===== */
     .ic { width: 17px; height: 17px; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    button { transition: transform .12s ease, background-color .15s ease, box-shadow .15s ease, border-color .15s ease; touch-action: manipulation; }
+    button { transition: transform .12s ease, background-color .15s ease, border-color .15s ease; touch-action: manipulation; }
     button:active { transform: scale(.96); }
-    button:focus-visible { outline: 2px solid #B85D19; outline-offset: 2px; }
+    button:focus-visible { outline: 2px solid var(--be); outline-offset: 2px; }
     button:disabled { opacity: .55; }
-    /* Nút chính */
-    button.bg-brand-accent, button.bg-brand-ink { background: var(--esp); color: var(--peach); border-radius: 999px; box-shadow: 0 1px 2px rgba(29,14,13,.25), 0 6px 14px -6px rgba(29,14,13,.5); }
-    button.bg-brand-accent:hover, button.bg-brand-ink:hover { background: var(--esp2); }
+    /* Nút chính: cam, chữ nâu đen */
+    body button.bg-brand-accent, body button.bg-brand-ink { background: var(--peach); color: var(--esp); border-radius: 999px; box-shadow: none; }
+    body button.bg-brand-accent:hover, body button.bg-brand-ink:hover { background: #FFC48D; }
     /* Nút phụ */
-    button.border.bg-white:not([data-cust-name]) { border-color: var(--line); border-radius: 999px; color: var(--esp2); box-shadow: 0 1px 2px rgba(29,14,13,.06); }
-    button.border.bg-white:not([data-cust-name]):hover { background: #FFF6EC; border-color: #F0C79C; }
+    button.border.bg-white:not([data-cust-name]) { border-color: var(--line); border-radius: 999px; color: var(--be); box-shadow: none; }
+    button.border.bg-white:not([data-cust-name]):hover { background: #3A2822; border-color: #7A5A45; }
     /* Nút xác nhận / tiền / xóa */
-    button.bg-brand-ok, button.bg-brand-bad, button.bg-amber-600 { border-radius: 999px; padding-left: 12px; padding-right: 12px; box-shadow: 0 4px 10px -5px rgba(29,14,13,.45); }
-    button.bg-amber-600 { background: #B45309; }
-    button.bg-stone-100 { background: #F1EBE1; border-radius: 999px; }
+    button.bg-brand-ok, button.bg-brand-bad, button.bg-amber-600 { border-radius: 999px; padding-left: 12px; padding-right: 12px; }
+    button.bg-brand-ok { color: #0D2416; }
+    button.bg-brand-bad { color: #35100C; }
+    button.bg-amber-600 { background: #F0B04A; color: #2B1B04; }
+    button.bg-stone-100 { border-radius: 999px; }
     button.bg-red-50, button.bg-amber-50 { border-radius: 999px; }
-    /* Bộ lọc đang chọn */
+    /* Bộ lọc đang chọn: be */
     button.qc-filter-btn, button.rpt-month-btn { padding: 7px 14px; }
-    button.qc-filter-btn.bg-brand-ink, button.rpt-month-btn.bg-brand-ink { background: var(--peach); color: var(--esp); box-shadow: none; }
+    body button.qc-filter-btn.bg-brand-ink, body button.rpt-month-btn.bg-brand-ink { background: var(--be); color: var(--esp); }
     /* 2 tab lớn */
-    .tabs { display: flex; flex: 1; max-width: 420px; padding: 4px; gap: 4px; border-radius: 999px; background: #ECE4D8; }
-    .tab-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; height: 36px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #6B5F55; white-space: nowrap; }
-    .tab-btn.on { background: #fff; color: var(--esp); font-weight: 700; box-shadow: 0 1px 3px rgba(29,14,13,.18); }
-    .tab-btn.on .ic { color: #B85D19; }
+    .tabs { display: flex; flex: 1; max-width: 420px; padding: 4px; gap: 4px; border-radius: 999px; background: #271A17; }
+    .tab-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; height: 36px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #B8A492; white-space: nowrap; }
+    .tab-btn.on { background: var(--be); color: var(--esp); font-weight: 700; }
+    .tab-btn.on .ic { color: #A64F14; }
+    /* Công tắc nhỏ (18:00 / Doanh thu) */
+    button.rounded-md { white-space: nowrap; }
+    button.rounded-md.bg-white { background: var(--be); color: var(--esp); }
     /* Nút đóng, nút chữ nhỏ */
-    button[data-close-modal].w-8 { display: flex; align-items: center; justify-content: center; border-radius: 999px; background: #F1EBE1; color: var(--esp2); }
-    button.underline { text-decoration: none; padding: 5px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--esp2); font-weight: 600; }
-    button.underline.text-red-700 { color: #B91C1C; border-color: #FECACA; }
+    button[data-close-modal].w-8 { display: flex; align-items: center; justify-content: center; border-radius: 999px; background: #33231F; color: var(--be); }
+    button.underline { text-decoration: none; padding: 5px 10px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); color: var(--be); font-weight: 600; }
+    button.underline.text-red-700 { color: #FF9D92; border-color: #5E2E29; }
+    /* Biên nhận: giữ giấy màu be để gửi khách dễ đọc */
+    .paper { background: #F8EFE2; color: #1D0E0D; color-scheme: light; }
+    .paper .text-brand-ink { color: #1D0E0D; }
+    .paper .text-brand-muted { color: #6B5A4E; }
+    .paper .text-brand-accent { color: #A64F14; }
+    .paper .border-stone-300, .paper .border-stone-200, .paper .border-brand-border { border-color: #D8C5AD; }
+    body .paper button.bg-brand-ink { background: #1D0E0D; color: var(--peach); }
+    .paper button.border.bg-white:not([data-cust-name]) { background: #FFFDF9; border-color: #D8C5AD; color: #1D0E0D; }
     @media (max-width: 379px) { header button.h-9 { height: 34px; padding: 0 9px; font-size: 11px; } header button#btn-open-settings, header button#btn-quick-sync, header button#btn-open-edit-search { width: 32px; padding: 0; justify-content: center; } header .gap-1\.5 { gap: 4px; } header .max-w-6xl { padding-left: 10px; padding-right: 10px; } }
     .spin { animation: spin 0.9s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -97,7 +128,7 @@
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="12" height="12" rx="3"/><path d="M15.500 5.500a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
   </svg>
-  <header class="sticky top-0 z-30 bg-[#F7F5F0]/95 backdrop-blur-md border-b border-brand-border">
+  <header class="sticky top-0 z-30 bg-[#140C0B]/95 backdrop-blur-md border-b border-brand-border">
     <div class="max-w-6xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <img src="icon-192.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl shadow-sm shrink-0 select-none" />
@@ -379,7 +410,7 @@
         </div>
         <div class="overflow-x-auto border border-brand-border rounded-xl">
           <table class="w-full border-collapse text-xs">
-            <thead class="bg-[#FAF8F4] text-brand-muted text-[11px]">
+            <thead class="bg-stone-50 text-brand-muted text-[11px]">
               <tr>
                 <th class="py-2 px-3 text-left font-bold">Thiết bị</th>
                 <th class="py-2 px-2 text-center font-bold">Lượt</th>
@@ -396,7 +427,7 @@
   </main>
 
   <!-- MODALS -->
-  <div id="modal-settings" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div id="modal-settings" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-brand-border overflow-hidden">
       <div class="px-4 py-3 border-b border-brand-border flex items-center justify-between">
         <h3 class="font-bold text-sm">⚙️ Kết nối Google Sheet</h3>
@@ -440,7 +471,7 @@
     </div>
   </div>
 
-  <div id="modal-booking" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+  <div id="modal-booking" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-brand-border overflow-hidden my-auto">
       <div class="px-4 py-3 border-b border-brand-border flex items-center justify-between">
         <h3 class="font-bold text-sm">Lên đơn thuê mới</h3>
@@ -592,7 +623,7 @@
     </div>
   </div>
 
-  <div id="modal-edit-search" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4">
+  <div id="modal-edit-search" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-brand-border overflow-hidden max-h-[85vh] flex flex-col">
       <div class="px-4 py-3 border-b border-brand-border flex items-center justify-between">
         <h3 class="font-bold text-sm">✏️ Tìm & Chỉnh sửa đơn</h3>
@@ -605,7 +636,7 @@
     </div>
   </div>
 
-  <div id="modal-orders" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4">
+  <div id="modal-orders" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-brand-border overflow-hidden max-h-[85vh] flex flex-col">
       <div class="px-4 py-3 border-b border-brand-border flex items-center justify-between gap-2">
         <h3 id="modal-orders-title" class="font-bold text-sm">Đơn đang giữ</h3>
@@ -618,8 +649,8 @@
     </div>
   </div>
 
-  <div id="modal-receipt" class="fixed inset-0 z-[60] hidden bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-[#FAF8F4] rounded-2xl w-full max-w-sm shadow-2xl border-2 border-brand-accent/30 overflow-hidden">
+  <div id="modal-receipt" class="fixed inset-0 z-[60] hidden bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="paper rounded-2xl w-full max-w-sm shadow-2xl border-2 border-brand-accent/30 overflow-hidden">
       <div class="p-5 space-y-4">
         <div class="text-center space-y-1 border-b border-dashed border-stone-300 pb-3.5">
           <img src="icon-192.png" alt="Lens Fuji" width="64" height="64" class="w-16 h-16 mx-auto rounded-2xl" />
@@ -1280,7 +1311,7 @@ function renderMatrix() {
     const isWknd = dt.getDay() === 0 || dt.getDay() === 6;
     const isToday = iso === todayStr;
     thead += '<th class="px-1 py-1.5 border-b border-r border-brand-border text-center min-w-[44px] ' +
-      (isToday ? 'bg-amber-100 text-amber-900' : (isWknd ? 'bg-stone-100 text-brand-ink' : 'bg-[#FAF8F4] text-brand-muted')) + '">' +
+      (isToday ? 'bg-amber-100 text-amber-900' : (isWknd ? 'bg-stone-100 text-brand-ink' : 'bg-stone-50 text-brand-muted')) + '">' +
       '<div class="font-extrabold">' + d + '</div><div class="text-[9px] font-semibold">' + dow[dt.getDay()] + '</div></th>';
   }
   thead += '</tr>';
@@ -1326,7 +1357,7 @@ function renderMatrix() {
             cellHtml = (state.timeFormat === 'prefix' ? 'Về ' : '') + maxEnd;
           }
         }
-        tbody += '<td data-cell-dev="' + esc(dev.name) + '" data-cell-date="' + iso + '" class="cursor-pointer border-r border-white text-center py-1.5 px-0.5 font-extrabold text-[9.5px] whitespace-nowrap ' + cellCls + '">' + cellHtml + '</td>';
+        tbody += '<td data-cell-dev="' + esc(dev.name) + '" data-cell-date="' + iso + '" class="cursor-pointer border-r border-brand-card text-center py-1.5 px-0.5 font-extrabold text-[9.5px] whitespace-nowrap ' + cellCls + '">' + cellHtml + '</td>';
       }
     }
     tbody += '</tr>';

@@ -1,7 +1,7 @@
 // Lens Fuji: giúp app mở được khi mất mạng.
 // Có mạng thì luôn lấy bản mới nhất; mất mạng mới dùng bản đã lưu.
 // Không lưu dữ liệu Google Sheet (đơn hàng) ở đây.
-const CACHE = 'lensfuji-app-2';
+const CACHE = 'lensfuji-app-3';
 const CDN = 'https://cdn.tailwindcss.com/';
 const FONT_CSS = 'https://fonts.googleapis.com';
 const FONT_FILE = 'https://fonts.gstatic.com';
