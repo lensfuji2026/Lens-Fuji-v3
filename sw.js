@@ -1,7 +1,7 @@
 // Lens Fuji: giúp app mở được khi mất mạng.
 // Có mạng thì luôn lấy bản mới nhất; mất mạng mới dùng bản đã lưu.
 // Không lưu dữ liệu Google Sheet (đơn hàng) ở đây.
-const CACHE = 'lensfuji-app-3';
+const CACHE = 'lensfuji-app-4';
 const CDN = 'https://cdn.tailwindcss.com/';
 const FONT_CSS = 'https://fonts.googleapis.com';
 const FONT_FILE = 'https://fonts.gstatic.com';
@@ -27,7 +27,9 @@ self.addEventListener('activate', (e) => {
 
 async function networkFirst(req, key, waitMs) {
   const c = await caches.open(CACHE);
-  const net = fetch(req).then(async (r) => {
+  // Hỏi thẳng máy chủ, không dùng bản nhớ tạm 10 phút của GitHub
+  const same = new URL(req.url).origin === self.location.origin;
+  const net = (same ? fetch(req.url, { cache: 'no-cache' }) : fetch(req)).then(async (r) => {
     if (r.ok || r.type === 'opaque') await c.put(key, r.clone());
     return r;
   });
