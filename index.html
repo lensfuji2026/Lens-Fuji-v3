@@ -2,7 +2,15 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F5F0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Lens Fuji" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
   <title>Lens Fuji — Quản lý lịch thuê & check máy</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -31,7 +39,8 @@
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body { background-color: #F7F5F0; color: #26231F; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding-bottom: env(safe-area-inset-bottom); }
+    body { background-color: #F7F5F0; color: #26231F; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    body > header { padding-top: env(safe-area-inset-top); }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -44,10 +53,7 @@
   <header class="sticky top-0 z-30 bg-[#F7F5F0]/95 backdrop-blur-md border-b border-brand-border">
     <div class="max-w-6xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-full bg-[#1D0B07] text-[#D9945E] flex flex-col items-center justify-center shadow-sm shrink-0 border border-[#D9945E]/30 leading-none select-none overflow-hidden">
-          <span class="text-[8.5px] italic font-serif -mb-0.5 tracking-tight">lens</span>
-          <span class="text-[8.5px] font-black font-serif tracking-wider">FUJI</span>
-        </div>
+        <img src="icon-192.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl shadow-sm shrink-0 select-none" />
         <div class="min-w-0">
           <div class="flex flex-col items-start sm:flex-row sm:items-center gap-0.5 sm:gap-2">
             <h1 class="font-bold text-sm sm:text-base tracking-tight truncate">Lens Fuji</h1>
@@ -2305,5 +2311,10 @@ if (document.readyState === 'loading') {
 }
 })();
   </script>
+<script>
+  if ('serviceWorker' in navigator && window.isSecureContext && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
+</script>
 </body>
 </html>
