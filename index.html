@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lens Fuji — Quản lý lịch thuê & check máy</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -49,7 +49,7 @@
           <span class="text-[8.5px] font-black font-serif tracking-wider">FUJI</span>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
+          <div class="flex flex-col items-start sm:flex-row sm:items-center gap-0.5 sm:gap-2">
             <h1 class="font-bold text-sm sm:text-base tracking-tight truncate">Lens Fuji</h1>
             <span id="sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 whitespace-nowrap">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Offline mẫu
@@ -71,7 +71,7 @@
     </div>
   </header>
 
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-2xl bg-brand-ink text-white text-xs font-semibold shadow-xl max-w-[92vw] text-center"></div>
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-2xl bg-brand-ink text-white text-xs font-semibold shadow-xl w-max max-w-[92vw] text-center"></div>
 
   <main class="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 space-y-4">
     <section id="view-calendar" class="space-y-4">
@@ -80,7 +80,7 @@
           <div class="flex items-center gap-2">
             <span class="text-lg">💵</span>
             <div>
-              <h3 class="text-xs sm:text-sm font-extrabold text-amber-950">Nhắc nhở hoàn cọc tiền mặt hôm nay</h3>
+              <h3 class="text-xs sm:text-sm font-extrabold text-amber-950">Nhắc nhở hoàn cọc hôm nay</h3>
               <p id="deposit-reminder-sub" class="text-[11px] text-amber-800"></p>
             </div>
           </div>
@@ -100,7 +100,10 @@
         <div class="grid grid-cols-3 gap-2.5">
           <button type="button" id="ops-depart-card" class="text-left p-3 rounded-xl bg-blue-50/70 border border-blue-200 hover:bg-blue-100/70 transition cursor-pointer">
             <div class="text-[10px] font-semibold text-blue-800">Đơn đi</div>
-            <div id="ops-depart-count" class="text-sm sm:text-base font-extrabold text-blue-700 mt-0.5 tabular-nums">0 đơn</div>
+            <div class="flex items-center flex-wrap gap-1.5 mt-0.5">
+              <div id="ops-depart-count" class="text-sm sm:text-base font-extrabold text-blue-700 tabular-nums">0 đơn</div>
+              <span id="ops-collect-badge" class="hidden px-1.5 py-0.5 rounded-md bg-red-100 border border-red-200 text-red-700 text-[10px] font-extrabold leading-none tabular-nums">0 cần thu</span>
+            </div>
           </button>
           <button type="button" id="ops-return-card" class="text-left p-3 rounded-xl bg-amber-50/70 border border-amber-200 hover:bg-amber-100/70 transition cursor-pointer">
             <div class="text-[10px] font-semibold text-amber-800">Đơn về</div>
@@ -123,7 +126,7 @@
         </div>
         <div id="ops-cash-deposit-box" class="hidden p-3 rounded-xl bg-orange-50/70 border border-orange-200 space-y-1.5">
           <div class="flex items-center justify-between text-xs font-bold text-orange-950">
-            <span>💵 Chi tiết cọc tiền mặt cần hoàn</span>
+            <span>🔐 Cọc thế chân cần hoàn</span>
             <span id="ops-cash-deposit-sum" class="tabular-nums">0đ</span>
           </div>
           <div id="ops-cash-deposit-list" class="space-y-1.5"></div>
@@ -160,7 +163,7 @@
           </div>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <input type="text" id="qc-search" placeholder="Tìm nhanh thiết bị (VD: X-S20, R50, Pocket...)" class="flex-1 h-9 px-3 rounded-xl border border-brand-border bg-stone-50 text-xs" />
+          <input type="text" id="qc-search" placeholder="Tìm nhanh thiết bị (VD: X-S20, R50, Pocket...)" class="w-full sm:w-auto sm:flex-1 h-9 shrink-0 px-3 rounded-xl border border-brand-border bg-stone-50 text-xs" />
           <div class="flex items-center flex-wrap gap-1.5">
             <span id="qc-duration-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 tabular-nums">—</span>
             <span id="qc-free-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-okSoft text-brand-ok tabular-nums">0 trống</span>
@@ -184,8 +187,7 @@
             <button id="btn-next-month" type="button" class="w-8 h-8 rounded-xl border border-brand-border bg-white hover:bg-stone-50 font-bold text-sm">›</button>
           </div>
           <div class="flex items-center flex-wrap gap-1.5">
-            <button type="button" data-jump-month="2026-12" class="px-2.5 py-1 rounded-lg border border-brand-border bg-white text-[11px] font-semibold">T12/2026</button>
-            <button type="button" data-jump-month="2027-01" class="px-2.5 py-1 rounded-lg border border-brand-border bg-white text-[11px] font-semibold">T01/2027</button>
+            <span id="jump-months" class="contents"></span>
             <button type="button" data-jump-month="2027-02" class="px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 text-red-700 text-[11px] font-bold">🧧 Tết 2027</button>
           </div>
         </div>
@@ -225,11 +227,7 @@
           </div>
           <input type="month" id="report-month-input" class="h-9 px-2.5 rounded-xl border border-brand-border bg-white text-xs font-semibold" />
         </div>
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <button type="button" data-rpt-month="2026-11" class="rpt-month-btn px-3 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-brand-muted shrink-0">T11/2026</button>
-          <button type="button" data-rpt-month="2026-12" class="rpt-month-btn px-3 py-1 rounded-full text-[11px] font-bold bg-brand-ink text-white shrink-0">T12/2026</button>
-          <button type="button" data-rpt-month="2027-01" class="rpt-month-btn px-3 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-brand-muted shrink-0">T01/2027</button>
-          <button type="button" data-rpt-month="2027-02" class="rpt-month-btn px-3 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-brand-muted shrink-0">🧧 T02/2027</button>
+        <div id="rpt-months" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
         </div>
       </div>
 
@@ -347,15 +345,23 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[11px] font-bold text-brand-muted mb-1">SECRET_KEY</label>
-            <input type="text" id="cfg-secret-key" placeholder="03011207" class="w-full h-10 px-3 rounded-xl border border-brand-border text-xs font-semibold tabular-nums" />
+            <input type="password" id="cfg-secret-key" placeholder="Nhập mã bí mật" autocomplete="off" class="w-full h-10 px-3 rounded-xl border border-brand-border text-xs font-semibold tabular-nums" />
           </div>
           <div>
             <label class="block text-[11px] font-bold text-brand-muted mb-1">Tháng BC</label>
             <select id="cfg-month" class="w-full h-10 px-2.5 rounded-xl border border-brand-border bg-white text-xs font-semibold">
+              <option value="T01">T01</option>
+              <option value="T02">T02</option>
+              <option value="T03">T03</option>
+              <option value="T04">T04</option>
+              <option value="T05">T05</option>
+              <option value="T06">T06</option>
+              <option value="T07">T07</option>
+              <option value="T08">T08</option>
+              <option value="T09">T09</option>
               <option value="T10">T10</option>
               <option value="T11">T11</option>
-              <option value="T12" selected>T12</option>
-              <option value="T01">T01</option>
+              <option value="T12">T12</option>
             </select>
           </div>
         </div>
@@ -377,7 +383,12 @@
         <div id="bk-conflict-warn" class="hidden p-2.5 rounded-xl bg-brand-badSoft border border-red-200 text-xs font-semibold text-brand-bad"></div>
         <div id="bk-edit-banner" class="hidden p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-blue-900 flex items-center justify-between gap-2">
           <span id="bk-edit-banner-text">Đang chỉnh sửa đơn</span>
-          <button type="button" id="btn-cancel-edit-mode" class="text-[11px] underline text-blue-700">Hủy sửa</button>
+          <span class="flex items-center gap-3 shrink-0">
+            <button type="button" id="btn-edit-receipt" class="text-[11px] underline text-blue-700">Biên nhận</button>
+            <button type="button" id="btn-recalc-price" class="text-[11px] underline text-blue-700">Tính lại giá</button>
+            <button type="button" id="btn-drop-local" class="hidden text-[11px] underline text-red-700">Xóa bản trên máy</button>
+            <button type="button" id="btn-cancel-edit-mode" class="text-[11px] underline text-blue-700">Hủy sửa</button>
+          </span>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -408,11 +419,15 @@
             <label class="block text-[10px] font-semibold text-brand-muted mb-1">Lens / Kit</label>
             <select id="bk-lens" class="w-full h-9 px-2.5 rounded-lg border border-brand-border bg-white text-xs font-semibold"></select>
           </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Phụ kiện <span id="bk-acc-price" class="text-brand-accent tabular-nums"></span></label>
+            <select id="bk-acc" class="w-full h-9 px-2.5 rounded-lg border border-brand-border bg-white text-xs font-semibold"></select>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Tên khách / TK</label>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Tên khách / TK <span id="bk-ctv-note" class="hidden text-brand-accent">· giá CTV 85%</span></label>
             <input type="text" id="bk-customer-name" placeholder="VD: Minh Anh / @minhanh" class="w-full h-9 px-2.5 rounded-lg border border-brand-border text-xs font-semibold" />
           </div>
           <div>
@@ -429,6 +444,7 @@
               <option value="Đã giao">Đã giao</option>
               <option value="Đã CK full">Đã CK full</option>
               <option value="Đã chốt">Đã chốt</option>
+              <option value="Đã hủy">Đã hủy</option>
             </select>
           </div>
           <div>
@@ -466,24 +482,33 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-amber-50/60 p-3 rounded-xl border border-amber-200">
-          <div>
-            <label class="block text-[10px] font-bold text-amber-900 mb-1">💵 Cọc tiền mặt</label>
-            <input type="text" inputmode="numeric" id="bk-cash-deposit" value="0" placeholder="VD: 500.000" class="w-full h-9 px-2.5 rounded-lg border border-amber-300 bg-white text-xs font-extrabold text-amber-900 tabular-nums" />
-          </div>
-          <div class="flex items-end">
-            <p class="text-[10.5px] text-amber-800 leading-snug">Nếu > 0, app sẽ tự lưu ghi chú <b>[CỌC TM: ...]</b> và nhắc nhở hoàn cọc.</p>
+        <div class="bg-blue-50/60 p-3 rounded-xl border border-blue-200 space-y-1.5">
+          <label for="bk-hold" class="block text-[11px] font-bold text-blue-900">📅 Cọc giữ lịch <span class="font-semibold">(trừ vào thành tiền)</span></label>
+          <input type="text" inputmode="numeric" id="bk-hold" value="0" class="w-full h-9 px-2.5 rounded-lg border border-blue-300 bg-white text-xs font-extrabold text-blue-900 tabular-nums" />
+          <p id="bk-hold-remain" class="text-[11px] font-semibold text-blue-900 tabular-nums"></p>
+        </div>
+
+        <div class="bg-amber-50/60 p-3 rounded-xl border border-amber-200 space-y-2">
+          <label for="bk-sec-type" class="block text-[11px] font-bold text-amber-900">🔐 Cọc thế chân <span class="font-semibold">(hoàn lại khi khách trả máy)</span></label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="bk-sec-type" class="w-full h-9 px-2.5 rounded-lg border border-amber-300 bg-white text-xs font-semibold">
+              <option value="">Không có</option>
+              <option value="cash">Tiền mặt</option>
+              <option value="item">Thiết bị / giấy tờ</option>
+            </select>
+            <input type="text" inputmode="numeric" id="bk-cash-deposit" aria-label="Số tiền cọc thế chân" placeholder="Số tiền, VD: 500.000" class="hidden w-full h-9 px-2.5 rounded-lg border border-amber-300 bg-white text-xs font-extrabold text-amber-900 tabular-nums" />
+            <input type="text" id="bk-sec-item" aria-label="Thiết bị khách cọc" placeholder="VD: Laptop Dell + sạc" class="hidden w-full h-9 px-2.5 rounded-lg border border-amber-300 bg-white text-xs font-semibold text-amber-900" />
           </div>
         </div>
 
         <div>
-          <label class="block text-[10px] font-semibold text-brand-muted mb-1">Ghi chú đơn</label>
-          <input type="text" id="bk-note" placeholder="VD: Giao Q1, tặng thêm pin..." class="w-full h-9 px-2.5 rounded-lg border border-brand-border text-xs" />
+          <label for="bk-note" class="block text-[10px] font-semibold text-brand-muted mb-1">Ghi chú đơn</label>
+          <textarea id="bk-note" rows="2" placeholder="VD: Giao Q1, tặng thêm pin..." class="w-full px-2.5 py-2 rounded-lg border border-brand-border text-xs"></textarea>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-1">
           <button type="button" data-close-modal="modal-booking" class="h-10 px-4 rounded-xl border border-brand-border bg-white text-xs font-bold">Hủy</button>
-          <button type="button" id="btn-submit-booking" class="h-10 px-4 rounded-xl bg-brand-accent hover:bg-[#9E4E14] text-white text-xs font-bold shadow-sm">Lưu & Đẩy Sheet</button>
+          <button type="button" id="btn-submit-booking" class="h-10 px-4 rounded-xl bg-brand-accent hover:bg-[#9E4E14] text-white text-xs font-bold shadow-sm">Lưu & Đẩy về Sheet</button>
         </div>
       </div>
     </div>
@@ -498,6 +523,19 @@
       <div class="p-4 space-y-3 overflow-y-auto">
         <input type="text" id="edit-search-input" placeholder="Nhập tên khách hoặc SĐT..." class="w-full h-10 px-3 rounded-xl border border-brand-border bg-stone-50 text-xs font-semibold" />
         <div id="edit-search-results" class="space-y-2 max-h-[55vh] overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-orders" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-brand-border overflow-hidden max-h-[85vh] flex flex-col">
+      <div class="px-4 py-3 border-b border-brand-border flex items-center justify-between gap-2">
+        <h3 id="modal-orders-title" class="font-bold text-sm">Đơn đang giữ</h3>
+        <button type="button" data-close-modal="modal-orders" class="w-8 h-8 rounded-lg hover:bg-stone-100 font-bold text-lg text-brand-muted">×</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto">
+        <div id="modal-orders-list" class="space-y-2"></div>
+        <button type="button" id="modal-orders-new" class="w-full h-10 rounded-xl bg-brand-accent text-white text-xs font-bold">+ Lên đơn khác cho máy này</button>
       </div>
     </div>
   </div>
@@ -534,12 +572,15 @@ const STORAGE_DATA = 'lensFujiSnapshot';
 const STORAGE_EXTRAS = 'lensFujiExtrasByMonth';
 const STORAGE_COSTS = 'lensFujiCostsByMonth';
 const STORAGE_REFUNDED = 'lensFujiRefundedDeposits';
+const STORAGE_RETURNED = 'lensFujiReturnedOrders';
+const STORAGE_OPTIONS = 'lensFujiSheetOptions';
+const KIT_NAME = 'KIT KÈM THEO MÁY';
 
 function lsGet(key, fallback) {
   try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
 }
 function lsSet(key, val) {
-  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
 }
 
 const DEFAULT_DEVICES = [
@@ -556,8 +597,8 @@ const DEFAULT_DEVICES = [
 ];
 
 const DEFAULT_RENTALS = [
-  { status: 'Đã giao', startDate: '2026-12-27', endDate: '2026-12-29', days: 2, startTime: '09:00', endTime: '17:00', hours: 32, type: 'Ngày', body: 'Fuji XS10(ĐỎ)', lens: 'KIT KÈM THEO MÁY', customerName: 'Minh Anh', customerPhone: '0901234567', pickupPlace: 'Tại shop', returnPlace: 'Tại shop', total: 630000, bodyPrice: 630000, lensPrice: 0, note: 'Đơn mẫu' },
-  { status: 'Đã cọc', startDate: '2026-12-28', endDate: '2026-12-30', days: 2, startTime: '10:00', endTime: '18:00', hours: 32, type: 'Ngày', body: 'CANON R50(1)', lens: 'KIT KÈM THEO MÁY', customerName: 'Khánh Vy', customerPhone: '0912345678', pickupPlace: 'Ship', returnPlace: 'Tại shop', total: 520000, bodyPrice: 520000, lensPrice: 0, note: 'Đơn mẫu' }
+  { status: 'Đã giao', startDate: '2026-12-27', endDate: '2026-12-29', days: 2, startTime: '09:00', endTime: '17:00', hours: 32, type: 'Ngày', body: 'Fuji XS10(ĐỎ)', lens: 'KIT KÈM THEO MÁY', customerName: 'Minh Anh', customerPhone: '0901234567', pickupPlace: 'Tại shop', returnPlace: 'Tại shop', total: 630000, bodyPrice: 630000, lensPrice: 0, note: 'Đơn mẫu', _sample: true },
+  { status: 'Đã cọc', startDate: '2026-12-28', endDate: '2026-12-30', days: 2, startTime: '10:00', endTime: '18:00', hours: 32, type: 'Ngày', body: 'CANON R50(1)', lens: 'KIT KÈM THEO MÁY', customerName: 'Khánh Vy', customerPhone: '0912345678', pickupPlace: 'Ship', returnPlace: 'Tại shop', total: 520000, bodyPrice: 520000, lensPrice: 0, note: 'Đơn mẫu', _sample: true }
 ];
 
 const state = {
@@ -569,16 +610,22 @@ const state = {
   updatedAt: null,
   isLive: false,
   qcFilter: 'all',
-  matrixYear: 2026,
-  matrixMonth: 12,
+  matrixYear: new Date().getFullYear(),
+  matrixMonth: new Date().getMonth() + 1,
   matrixFilterGroup: 'all',
   timeFormat: 'short',
   activeTab: 'calendar',
-  reportMonth: '2026-12',
+  reportMonth: monthKey(0),
   chartMode: 'rev',
   extrasByMonth: lsGet(STORAGE_EXTRAS, {}),
   costsByMonth: lsGet(STORAGE_COSTS, {}),
   refundedDeposits: lsGet(STORAGE_REFUNDED, {}),
+  returnedOrders: lsGet(STORAGE_RETURNED, {}),
+  options: lsGet(STORAGE_OPTIONS, {}),
+  syncing: false,
+  syncAgain: false,
+  ordersContext: null,
+  opsPanel: '',
   editingRental: null,
   editPriceMode: 'keep',
   lastReceiptText: ''
@@ -586,14 +633,132 @@ const state = {
 
 const savedSnap = lsGet(STORAGE_DATA, null);
 if (savedSnap && Array.isArray(savedSnap.rentals)) {
-  state.rentals = savedSnap.rentals;
+  state.rentals = savedSnap.rentals.map(normalizeRental);
   state.prices = savedSnap.prices || [];
   state.reportMeta = savedSnap.report || null;
   state.updatedAt = savedSnap.updatedAt || null;
-  state.isLive = true;
+  state.isLive = savedSnap.live !== false;
 } else {
   state.rentals = DEFAULT_RENTALS.slice();
   state.prices = DEFAULT_DEVICES.slice();
+}
+
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+// monthKey(0) = tháng này, monthKey(-1) = tháng trước... dạng YYYY-MM
+function monthKey(offset) {
+  const n = new Date();
+  const d = new Date(n.getFullYear(), n.getMonth() + offset, 1);
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+}
+function normDate(v) {
+  const t = String(v == null ? '' : v).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  const vn = t.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+  if (vn) return vn[3] + '-' + pad2(vn[2]) + '-' + pad2(vn[1]);
+  if (/^\d{4}-\d{2}-\d{2}T/.test(t)) { const d = new Date(t); if (!isNaN(d.getTime())) return toDateStr(d); }
+  return t;
+}
+function normTime(v) {
+  const m = String(v == null ? '' : v).trim().match(/^(\d{1,2}):(\d{2})/);
+  return m ? pad2(m[1]) + ':' + m[2] : '';
+}
+// Sheet lưu SĐT dạng số nên mất số 0 đầu: 901234567 -> 0901234567
+function fixPhone(v) {
+  const t = String(v || '').trim();
+  const d = t.replace(/[.\s]/g, '');
+  return /^[1-9]\d{8}$/.test(d) ? '0' + d : t;
+}
+function gearName(v) { const t = String(v || '').trim(); return /^không/i.test(t) ? '' : t; }
+function normalizeRental(r) {
+  return Object.assign({}, r, {
+    startDate: normDate(r.startDate), endDate: normDate(r.endDate),
+    startTime: normTime(r.startTime), endTime: normTime(r.endTime),
+    body: gearName(r.body), lens: gearName(r.lens), acc1: gearName(r.acc1), acc2: gearName(r.acc2),
+    customerPhone: fixPhone(r.customerPhone)
+  });
+}
+function rentalKey(r) {
+  return [r.startDate, r.endDate, String(r.customerName || '').trim(), String(r.customerPhone || '').replace(/\D/g, '').replace(/^0+/, ''), r.body || '', r.lens || ''].join('|').toLowerCase();
+}
+// Các ô app được phép ghi lên Sheet khi sửa đơn. Phụ kiện và các cột khác giữ nguyên.
+const EDIT_FIELDS = ['status', 'startDate', 'endDate', 'startTime', 'endTime', 'customerName', 'customerPhone', 'body', 'lens', 'pickupPlace', 'returnPlace', 'note', 'acc1', 'total', 'bodyPrice', 'lensPrice', 'accPrice', 'discount'];
+function changedFields(from, to) {
+  const norm = function (f, v) {
+    if (f === 'discount') return parseDiscount(v);
+    if (/total|Price$/.test(f)) return Number(v) || 0;
+    if (f === 'customerPhone') return String(v || '').replace(/\D/g, '').replace(/^0+/, '');
+    return String(v == null ? '' : v).trim();
+  };
+  const out = {};
+  EDIT_FIELDS.forEach(function (f) { if (norm(f, from[f]) !== norm(f, to[f])) out[f] = to[f]; });
+  if (out.startDate || out.endDate || 'startTime' in out || 'endTime' in out) { out.days = to.days; out.hours = to.hours; }
+  return out;
+}
+function pendingRentals() { return state.rentals.filter(function (r) { return r._local && !r._sample; }); }
+function saveSnapshot() {
+  const ok = lsSet(STORAGE_DATA, { rentals: state.rentals, prices: state.prices, report: state.reportMeta, updatedAt: state.updatedAt, live: state.isLive });
+  if (!ok) showToast('⚠️ Trình duyệt không lưu được dữ liệu, tải lại trang sẽ mất đơn vừa nhập!', true);
+  return ok;
+}
+// Gộp dữ liệu từ Sheet với đơn tạo/sửa trên máy mà Sheet chưa có, để đồng bộ không làm mất đơn.
+function mergePending(serverRows, pending) {
+  const rows = serverRows.map(normalizeRental);
+  pending.forEach(function (p) {
+    if (p._local === 'delete') {
+      const at = rows.findIndex(function (r) { return rentalKey(r) === rentalKey(p._orig) && r.row === p._orig.row; });
+      const i = at >= 0 ? at : rows.findIndex(function (r) { return rentalKey(r) === rentalKey(p._orig); });
+      if (i >= 0) rows[i] = Object.assign({}, rows[i], { status: p.status, _local: 'delete', _orig: rows[i], _rev: p._rev });
+      return;
+    }
+    if (p._local === 'edit' && p._orig) {
+      const same = rows.filter(function (r) { return rentalKey(r) === rentalKey(p._orig); });
+      const base = same.find(function (r) { return r.row === p._orig.row; }) || same[0];
+      if (base) {
+        const ch = changedFields(p._orig, p);
+        const next = Object.assign({}, base, ch);
+        // Sheet đã có đủ thay đổi thì thôi, chưa thì áp phần đã sửa lên bản mới nhất của Sheet
+        if (Object.keys(changedFields(base, next)).length) rows[rows.indexOf(base)] = Object.assign(next, { _local: 'edit', _orig: base, _rev: p._rev });
+        return;
+      }
+      if (rows.some(function (r) { return rentalKey(r) === rentalKey(p); })) return;
+      rows.push(p);
+      return;
+    }
+    if (!rows.some(function (r) { return !r._local && rentalKey(r) === rentalKey(p); })) rows.push(p);
+  });
+  return rows;
+}
+// Extra / Chi phí: lấy theo Sheet, giữ thêm các khoản nhập trên máy mà Sheet chưa có.
+function mergeMoneyLists(server, local) {
+  const out = {};
+  Object.keys(server).forEach(function (k) { out[k] = Array.isArray(server[k]) ? server[k].slice() : []; });
+  Object.keys(local || {}).forEach(function (k) {
+    (local[k] || []).forEach(function (it) {
+      if (!it._local) return;
+      if (!out[k]) out[k] = [];
+      if (!out[k].some(function (x) { return !x._local && x.name === it.name && Number(x.amount) === Number(it.amount); })) out[k].push(it);
+    });
+  });
+  return out;
+}
+function setSelectValue(sel, value) {
+  if (!Array.from(sel.options).some(function (o) { return o.value === value; })) sel.add(new Option(value, value));
+  sel.value = value;
+}
+function findConflicts(devName, sDate, sTime, eDate, eTime, ignore) {
+  const reqA = parseDT(sDate, sTime, '09:00');
+  const reqB = parseDT(eDate, eTime, '18:00');
+  if (!devName || devName === KIT_NAME || !reqA || !reqB || reqB <= reqA) return [];
+  return state.rentals.filter(function (r) {
+    if (r === ignore || isCancelled(r) || (r.body !== devName && r.lens !== devName)) return false;
+    const rA = parseDT(r.startDate, r.startTime, '00:00');
+    const rB = parseDT(r.endDate, r.endTime, '23:59');
+    return !!rA && !!rB && rA < reqB && rB > reqA;
+  });
 }
 
 function fmtMoney(n) { return Math.round(Number(n) || 0).toLocaleString('vi-VN') + 'đ'; }
@@ -609,7 +774,7 @@ function showToast(msg, isError) {
   const el = document.getElementById('toast');
   if (!el) return;
   el.textContent = msg;
-  el.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl text-white text-xs font-semibold shadow-xl max-w-[92vw] text-center ' + (isError ? 'bg-red-700' : 'bg-brand-ink');
+  el.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl text-white text-xs font-semibold shadow-xl w-max max-w-[92vw] text-center ' + (isError ? 'bg-red-700' : 'bg-brand-ink');
   clearTimeout(showToast._t);
   showToast._t = setTimeout(function () { el.classList.add('hidden'); }, 3200);
 }
@@ -628,14 +793,21 @@ function calcDays(sDate, sTime, eDate, eTime) {
   return { hours: Math.round(diffHours * 10) / 10, days: Math.max(0.5, days) };
 }
 
+// Nhóm máy theo đúng ô chọn cột BODY / LENS / PHỤ KIỆN trên Sheet. Máy có giá mà không có trong ô chọn nào thì ẩn.
+function deviceGroup(name) {
+  const has = function (k) { return (state.options[k] || []).some(function (x) { return x.toLowerCase() === name.toLowerCase(); }); };
+  if (!(state.options.body || []).length) return isLensName(name) ? 'lens' : 'body';
+  return has('body') ? 'body' : has('lens') ? 'lens' : has('acc') ? 'acc' : '';
+}
+
 function rebuildDevices() {
   const map = new Map();
   (state.prices || []).forEach(function (p) {
     const name = String(p.name || '').trim();
-    if (!name || /không body/i.test(name)) return;
+    if (!name || /^không/i.test(name) || !deviceGroup(name)) return;
     map.set(name, {
       name: name,
-      group: isLensName(name) ? 'lens' : 'body',
+      group: deviceGroup(name),
       h6: Number(p.h6) || 0,
       d1: Number(p.d1) || 0,
       d2: Number(p.d2) || 0,
@@ -651,28 +823,70 @@ function rebuildDevices() {
   state.devices = Array.from(map.values());
 }
 
+// Giống hệt công thức cột S, T, U trên Sheet:
+//   dưới 1 ngày: giá 6H · tới 6 ngày: giá mốc / số ngày của mốc x số ngày thuê · trên 6 ngày: giá 6 ngày / 6 x số ngày
+//   phụ kiện: ngày lẻ cộng nửa giá mốc, trên 6 ngày lấy giá 6H x số ngày
 function estimateDevicePrice(deviceName, days) {
-  if (!deviceName || /không/i.test(deviceName) || !days) return 0;
+  if (!deviceName || /^không/i.test(deviceName) || !days) return 0;
   const dev = state.devices.find(function (d) { return d.name === deviceName; });
   if (!dev) return 0;
-  if (days === 0.5) return dev.h6 || Math.round((dev.d1 || 0) * 0.65);
-  if (days === 1) return dev.d1 || 0;
-  if (days === 1.5) return (dev.d1 || 0) + (dev.h6 || Math.round((dev.d1 || 0) * 0.65));
-  if (days === 2) return dev.d2 || (dev.d1 * 2);
-  if (days === 3) return dev.d3 || (dev.d2 ? dev.d2 + dev.d1 : dev.d1 * 3);
-  const whole = Math.floor(days);
-  const rem = days - whole;
-  const base = dev.d1 ? whole * dev.d1 : 0;
-  return base + (rem > 0 ? (dev.h6 || Math.round((dev.d1 || 0) * 0.65)) : 0);
+  const half = dev.h6 || Math.round((dev.d1 || 0) * 0.65);
+  if (days < 1) return half;
+  let tier = Math.min(Math.floor(days), 6);
+  while (tier > 1 && !dev['d' + tier]) tier--;
+  const base = dev['d' + tier] || 0;
+  if (dev.group === 'acc') return days > 6 ? half * days : base * (days % 1 > 0 ? 1.5 : 1);
+  return Math.round(base / tier * days);
 }
+// Cột R trên Sheet: tên khách có chữ CTV thì còn 85%, rồi trừ chiết khấu
+function isCtv(name) { return /ctv/i.test(String(name || '')); }
+function calcTotal(sum, discountPct, name) { return Math.round(sum * (isCtv(name) ? 0.85 : 1) * (1 - discountPct / 100)); }
 
 function isCancelled(r) { return /hủy|huỷ|cancel/i.test(String(r.status || '')); }
-function getCashDepositAmount(r) {
-  if (Number(r.cashDeposit) > 0) return Number(r.cashDeposit);
-  const note = String(r.note || '');
-  const m = note.match(/\[?\s*CỌC\s*TM\s*:\s*([\d.,]+)/i);
-  if (m) return parseMoneyInput(m[1]);
-  return 0;
+// Cọc được ghi trong cột NOTE của Sheet bằng các thẻ dưới đây, nên máy nào mở app cũng thấy như nhau:
+//   [GIỮ LỊCH: 300.000]  [ĐÃ THU ĐỦ]  [CỌC TM: 500.000]  [CỌC TB: Laptop Dell]  [ĐÃ HOÀN CỌC]
+const DEPOSIT_TAG = /\[?\s*CỌC\s*TM\s*:\s*([\d.,]+)\s*(k\b)?\s*đ?\s*\]?/i;
+const HOLD_TAG = /\[\s*GIỮ\s*LỊCH\s*:\s*([\d.,]+)\s*(k\b)?\s*đ?\s*\]/i;
+const ITEM_TAG = /\[\s*CỌC\s*TB\s*:\s*([^\]]*)\]/i;
+const PAID_TAG = /\[\s*ĐÃ\s*THU\s*ĐỦ\s*\]/i;
+const REFUND_TAG = /\[\s*ĐÃ\s*HOÀN\s*CỌC\s*\]/i;
+function tagMoney(note, tag) { const m = note.match(tag); return m ? parseMoneyInput(m[1]) * (m[2] ? 1000 : 1) : 0; }
+function parseNote(raw) {
+  const note = String(raw || '').normalize('NFC');
+  const item = note.match(ITEM_TAG);
+  const text = [HOLD_TAG, PAID_TAG, DEPOSIT_TAG, ITEM_TAG, REFUND_TAG]
+    .reduce(function (t, tag) { return t.replace(tag, ' '); }, note)
+    .replace(/[ \t]+/g, ' ').trim();
+  return { hold: tagMoney(note, HOLD_TAG), paid: PAID_TAG.test(note), cash: tagMoney(note, DEPOSIT_TAG), item: item ? item[1].trim() : '', refunded: REFUND_TAG.test(note), text: text };
+}
+function buildNote(n) {
+  return [
+    n.hold > 0 ? '[GIỮ LỊCH: ' + fmtNumberDot(n.hold) + ']' : '',
+    n.paid ? '[ĐÃ THU ĐỦ]' : '',
+    n.cash > 0 ? '[CỌC TM: ' + fmtNumberDot(n.cash) + ']' : '',
+    n.item ? '[CỌC TB: ' + n.item.replace(/[\[\]]/g, '') + ']' : '',
+    n.refunded && (n.cash > 0 || n.item) ? '[ĐÃ HOÀN CỌC]' : '',
+    n.text
+  ].filter(Boolean).join(' ');
+}
+function getCashDepositAmount(r) { return parseNote(r.note).cash; }
+function hasSecurity(r) { const n = parseNote(r.note); return n.cash > 0 || !!n.item; }
+function isRefunded(r) { return parseNote(r.note).refunded || !!state.refundedDeposits[getDepositKey(r)]; }
+// Còn phải thu khi khách nhận máy. null = không cần nhắc; amount null = đã cọc nhưng chưa ghi số.
+function amountDue(r) {
+  const n = parseNote(r.note), st = String(r.status || '').trim();
+  if (isCancelled(r) || n.paid || /full|^done$/i.test(st)) return null;
+  const total = Number(r.total) || 0;
+  if (n.hold > 0) return total > n.hold ? { amount: total - n.hold } : null;
+  if (/^chưa ck/i.test(st)) return total > 0 ? { amount: total } : null;
+  return /^đã cọc/i.test(st) && total > 0 ? { amount: null } : null;
+}
+// Mọi chỉnh sửa đơn đều đi qua đây: nhớ bản gốc để đẩy đúng phần thay đổi lên Sheet
+function applyEdit(r, patch) {
+  if (!r._local) { r._orig = Object.assign({}, r); r._local = 'edit'; }
+  else if (r._local === 'delete') r._local = 'edit';
+  Object.assign(r, patch);
+  r._rev = (r._rev || 0) + 1;
 }
 function getDepositKey(r) {
   return [r.startDate || '', r.endDate || '', r.customerName || '', r.customerPhone || '', r.body || '', r.lens || '', getCashDepositAmount(r)].join('|');
@@ -686,50 +900,203 @@ function updateSyncBadge() {
     badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Đã đồng bộ';
   } else {
     badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 whitespace-nowrap';
-    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Offline mẫu';
+    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> ' + (pendingRentals().length ? 'Offline' : 'Offline mẫu');
   }
+  const pending = pendingRentals().length;
+  if (pending) badge.lastChild.textContent = ' ' + pending + ' chờ Sheet';
+}
+
+function openSettings() {
+  document.getElementById('cfg-exec-url').value = state.config.execUrl || '';
+  document.getElementById('cfg-secret-key').value = state.config.secretKey || '';
+  document.getElementById('cfg-month').value = state.config.month || 'T12';
+  openModal('modal-settings');
+}
+
+function apiConfig() {
+  return {
+    url: String(state.config.execUrl || '').trim().replace(/\/u\/\d+\//, '/'),
+    key: String(state.config.secretKey || '').trim()
+  };
+}
+async function readApi(res) {
+  let data;
+  try { data = JSON.parse(await res.text()); } catch (e) {
+    throw new Error('Link không trả về dữ liệu. Kiểm tra lại URL /exec và quyền truy cập "Bất kỳ ai" của Apps Script.');
+  }
+  if (!data || !data.ok) throw new Error((data && data.error) || 'API trả về lỗi không xác định.');
+  return data;
+}
+// Không đặt header riêng: trình duyệt gửi text/plain nên Apps Script nhận được, không bị chặn CORS.
+async function postToSheet(payload) {
+  const api = apiConfig();
+  return readApi(await fetch(api.url, { method: 'POST', body: JSON.stringify(Object.assign({ key: api.key }, payload)) }));
+}
+
+// Đẩy lần lượt mọi thứ đang chờ. Lỗi ở đơn nào thì đơn đó ở lại máy, các đơn khác vẫn đi tiếp.
+async function pushPending() {
+  const errors = [];
+  let sent = 0;
+  for (const r of pendingRentals()) {
+    const rev = r._rev || 0;
+    const copy = Object.assign({}, r);
+    // Đơn tạo lúc chưa có bảng giá thật: bỏ giá mẫu, để công thức trên Sheet tự tính
+    if (r._autoPrice) ['bodyPrice', 'lensPrice', 'accPrice', 'total'].forEach(function (k) { delete copy[k]; });
+    ['_local', '_orig', '_rev', '_sample', '_autoPrice'].forEach(function (k) { delete copy[k]; });
+    try {
+      let res;
+      if (r._local === 'delete') {
+        await postToSheet({ action: 'delete_rental', row: r._orig.row, orig: r._orig });
+        state.rentals.splice(state.rentals.indexOf(r), 1);
+        sent++;
+        saveSnapshot();
+        continue;
+      }
+      if (r._local === 'edit' && r._orig) {
+        const changes = changedFields(r._orig, r);
+        if (Object.keys(changes).length) res = await postToSheet({ action: 'update_rental', row: r._orig.row, orig: r._orig, changes: changes });
+      } else {
+        res = await postToSheet({ action: 'add_rental', rental: copy });
+      }
+      if (res && res.row) { r.row = res.row; copy.row = res.row; }
+      if ((r._rev || 0) === rev) { delete r._local; delete r._orig; delete r._autoPrice; }
+      else { r._local = 'edit'; r._orig = copy; } // vừa bị sửa tiếp trong lúc gửi
+      sent++;
+      saveSnapshot();
+    } catch (err) {
+      errors.push((r.customerName || r.customerPhone || 'Đơn') + ': ' + (err.message || err));
+      if (err instanceof TypeError || /mã truy cập|SECRET_KEY/.test(err.message)) return { sent: sent, errors: errors }; // mất mạng / sai mã: khỏi thử tiếp
+    }
+  }
+  for (const src of [['extra', state.extrasByMonth, STORAGE_EXTRAS], ['cost', state.costsByMonth, STORAGE_COSTS]]) {
+    for (const month of Object.keys(src[1])) {
+      for (const it of (src[1][month] || []).filter(function (x) { return x._local; })) {
+        try {
+          await postToSheet({ action: 'add_finance', kind: src[0], month: month, name: it.name, amount: it.amount });
+          delete it._local; it.src = 'web'; sent++;
+          lsSet(src[2], src[1]);
+        } catch (err) { errors.push(it.name + ': ' + (err.message || err)); }
+      }
+    }
+  }
+  return { sent: sent, errors: errors };
+}
+// Gọi sau mỗi lần lưu: có kết nối thì đẩy ngay, chưa có thì đơn nằm chờ trên máy.
+// Khách hủy: xóa đơn trên app và xóa luôn dòng trên Sheet. Đơn chưa từng lên Sheet thì chỉ xóa trên máy.
+function cancelRental(r) {
+  const n = parseNote(r.note);
+  const held = [n.hold > 0 ? 'cọc giữ lịch ' + fmtMoney(n.hold) : '', n.cash > 0 ? 'cọc thế chân ' + fmtMoney(n.cash) : '', n.item ? 'thiết bị cọc: ' + n.item : ''].filter(Boolean);
+  if (!confirm('Khách hủy đơn của ' + (r.customerName || r.customerPhone || 'khách này') + ' (' + fmtDateVN(r.startDate) + ' → ' + fmtDateVN(r.endDate) + ')?\n\nĐơn sẽ bị XÓA khỏi app và Google Sheet.' +
+    (held.length && !n.refunded ? '\n\n⚠️ Đơn đang giữ ' + held.join(', ') + '. Nhớ xử lý với khách trước khi xóa.' : ''))) return false;
+  if (r._sample || r._local === 'new') {
+    state.rentals.splice(state.rentals.indexOf(r), 1);
+    if (saveSnapshot()) showToast('🗑️ Đã xóa đơn trên máy.');
+  } else {
+    if (!r._orig) r._orig = Object.assign({}, r);
+    r._local = 'delete';
+    r.status = 'Đã hủy';
+    r._rev = (r._rev || 0) + 1;
+    if (saveSnapshot()) autoPush();
+  }
+  renderAll();
+  return true;
+}
+function autoPush() {
+  const api = apiConfig();
+  if (!api.url || !api.key) return showToast('💾 Đã lưu trên máy. Kết nối Sheet (⚙️) để đơn tự đẩy về.');
+  showToast('⏳ Đang đẩy về Google Sheet...');
+  return syncFromSheet(true);
+}
+async function deleteFinance(kind, map, storageKey, month, i) {
+  const it = (map[month] || [])[i];
+  if (!it) return;
+  if (!it._local && it.src !== 'web' && state.isLive) return showToast('Khoản này nằm trong tab DOANH THU của Sheet, xóa trực tiếp trên Sheet nhé.', true);
+  if (it.src === 'web') {
+    try { await postToSheet({ action: 'delete_finance', kind: kind, month: month, name: it.name, amount: it.amount }); }
+    catch (err) { return showToast('❌ Chưa xóa được trên Sheet: ' + (err.message || err), true); }
+  }
+  const now = (map[month] || []).indexOf(it);
+  if (now >= 0) map[month].splice(now, 1);
+  lsSet(storageKey, map);
+  renderReport();
 }
 
 async function syncFromSheet(showAlertModal) {
-  const url = String(state.config.execUrl || '').trim().replace(/\/u\/\d+\//, '/');
-  const key = String(state.config.secretKey || '').trim();
+  const url = apiConfig().url, key = apiConfig().key;
   const statusEl = document.getElementById('settings-status');
 
   if (!url || !key) {
     if (statusEl) { statusEl.className = 'p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700'; statusEl.textContent = 'Vui lòng nhập đầy đủ URL /exec và SECRET_KEY.'; }
-    if (!showAlertModal) openModal('modal-settings');
+    if (!showAlertModal) openSettings();
     return;
   }
 
+  if (state.syncing) { state.syncAgain = true; return; }
+  state.syncing = true;
   const icon = document.getElementById('quick-sync-icon');
   if (icon) icon.textContent = '⏳';
   if (statusEl) { statusEl.className = 'p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800'; statusEl.textContent = 'Đang đồng bộ dữ liệu từ Google Sheet...'; }
 
   try {
     const fullUrl = url + (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key);
-    const res = await fetch(fullUrl);
-    const data = await res.json();
-    if (!data || !data.ok) { throw new Error((data && data.error) || 'API trả về lỗi không xác định.'); }
-    state.rentals = Array.isArray(data.rentals) ? data.rentals : [];
+    const push = await pushPending();
+    const data = await readApi(await fetch(fullUrl));
+    state.rentals = mergePending(Array.isArray(data.rentals) ? data.rentals : [], pendingRentals());
+    if (data.options && typeof data.options === 'object') { state.options = data.options; lsSet(STORAGE_OPTIONS, state.options); }
+    // Đang mở form sửa thì trỏ sang bản mới của cùng đơn đó
+    if (state.editingRental) {
+      const k = rentalKey(state.editingRental), rowNo = state.editingRental.row;
+      const same = state.rentals.filter(function (r) { return rentalKey(r) === k || (r._orig && rentalKey(r._orig) === k); });
+      state.editingRental = same.find(function (r) { return r.row === rowNo; }) || same[0] || state.editingRental;
+    }
     state.prices = Array.isArray(data.prices) ? data.prices : [];
-    if (data.extras && typeof data.extras === 'object') { state.extrasByMonth = data.extras; lsSet(STORAGE_EXTRAS, state.extrasByMonth); }
-    if (data.costs && typeof data.costs === 'object') { state.costsByMonth = data.costs; lsSet(STORAGE_COSTS, state.costsByMonth); }
+    if (data.extras && typeof data.extras === 'object') { state.extrasByMonth = mergeMoneyLists(data.extras, state.extrasByMonth); lsSet(STORAGE_EXTRAS, state.extrasByMonth); }
+    if (data.costs && typeof data.costs === 'object') { state.costsByMonth = mergeMoneyLists(data.costs, state.costsByMonth); lsSet(STORAGE_COSTS, state.costsByMonth); }
     state.updatedAt = new Date().toISOString();
     state.isLive = true;
-    lsSet(STORAGE_DATA, { rentals: state.rentals, prices: state.prices, report: state.reportMeta, updatedAt: state.updatedAt });
+    saveSnapshot();
     rebuildDevices();
     renderAll();
     const hhmm = pad2(new Date().getHours()) + ':' + pad2(new Date().getMinutes());
-    const msg = 'Đồng bộ thành công lúc ' + hhmm + ' (' + state.rentals.length + ' đơn).';
+    if (push.errors.length) throw new Error('chưa đẩy được ' + push.errors.length + ' mục — ' + push.errors[0]);
+    const msg = (push.sent ? 'Đã đẩy ' + push.sent + ' mục về Sheet lúc ' : 'Đồng bộ thành công lúc ') + hhmm + ' (' + state.rentals.length + ' đơn).';
     if (statusEl) { statusEl.className = 'p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800'; statusEl.textContent = msg; }
     showToast('✅ ' + msg);
   } catch (err) {
-    const msg = 'Lỗi đồng bộ: ' + String(err.message || err);
+    const msg = err instanceof TypeError ? 'Không kết nối được Sheet, dữ liệu vẫn lưu trên máy.' : 'Lỗi đồng bộ: ' + String(err.message || err);
+    updateSyncBadge();
     if (statusEl) { statusEl.className = 'p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700'; statusEl.textContent = msg; }
     showToast('❌ ' + msg, true);
   } finally {
     if (icon) icon.textContent = '🔄';
+    state.syncing = false;
+    if (state.syncAgain) { state.syncAgain = false; syncFromSheet(true); }
   }
+}
+
+function devicePrefill(name) {
+  const dev = state.devices.find(function (d) { return d.name === name; });
+  const lens = dev ? dev.group === 'lens' : isLensName(name);
+  return { body: lens ? 'Không body' : name, lens: lens ? name : 'Không lấy lens' };
+}
+
+// Một dòng đơn dùng chung cho mọi danh sách. Bấm vào thân dòng để mở sửa đơn.
+function orderRowHtml(r, actionHtml) {
+  const cust = [r.customerName, r.customerPhone].filter(Boolean).join(' · ') || 'Khách hàng';
+  const gear = [r.body, r.lens, r.acc1, r.acc2].filter(Boolean).join(' + ');
+  return '<div class="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-brand-border">' +
+    '<button type="button" data-order-idx="' + state.rentals.indexOf(r) + '" class="flex-1 min-w-0 text-left space-y-0.5">' +
+    '<div class="font-bold text-xs">' + esc(cust) + (r._local ? ' <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9px] font-bold">' + (r._local === 'delete' ? 'Chờ xóa' : 'Chưa lên Sheet') + '</span>' : '') + '</div>' +
+    '<div class="text-[11px] font-semibold">' + esc(gear) + '</div>' +
+    '<div class="text-[11px] text-brand-muted tabular-nums">' + esc(fmtDateVN(r.startDate) + ' ' + (r.startTime || '') + ' → ' + fmtDateVN(r.endDate) + ' ' + (r.endTime || '')) + '</div>' +
+    '<div class="text-[11px] text-brand-muted">' + esc([r.status, fmtMoney(r.total), r.note].filter(Boolean).join(' · ')) + '</div>' +
+    '</button>' + (actionHtml || '') + '</div>';
+}
+function showDeviceOrders(name, orders, range) {
+  state.ordersContext = Object.assign(devicePrefill(name), range);
+  document.getElementById('modal-orders-title').textContent = name + ' — ' + orders.length + ' đơn đang giữ';
+  document.getElementById('modal-orders-list').innerHTML = orders.map(function (r) { return orderRowHtml(r); }).join('');
+  openModal('modal-orders');
 }
 
 function renderQuickCheck() {
@@ -744,34 +1111,32 @@ function renderQuickCheck() {
 
   let freeCount = 0, busyCount = 0;
   const grid = document.getElementById('qc-grid');
+  if (!(dur.days > 0)) {
+    document.getElementById('qc-free-badge').textContent = '— trống';
+    document.getElementById('qc-busy-badge').textContent = '— kín';
+    grid.innerHTML = '<div class="col-span-full text-center text-xs font-semibold text-brand-bad py-4">Ngày giờ trả phải sau ngày giờ nhận.</div>';
+    return;
+  }
   const cards = [];
 
   state.devices.forEach(function (dev) {
-    if (dev.name === 'KIT KÈM THEO MÁY') return;
+    if (dev.name === KIT_NAME || dev.group === 'acc') return;
     if (q && !dev.name.toLowerCase().includes(q)) return;
     if (state.qcFilter === 'body' && dev.group !== 'body') return;
     if (state.qcFilter === 'lens' && dev.group !== 'lens') return;
 
-    const conflicts = dur.days > 0 ? state.rentals.filter(function (r) {
-      if (isCancelled(r) || (r.body !== dev.name && r.lens !== dev.name)) return false;
-      const rA = parseDT(r.startDate, r.startTime, '00:00');
-      const rB = parseDT(r.endDate, r.endTime, '23:59');
-      if (!rA || !rB) return false;
-      const reqA = parseDT(sDate, sTime, '09:00');
-      const reqB = parseDT(eDate, eTime, '18:00');
-      return rA < reqB && rB > reqA;
-    }) : [];
+    const conflicts = findConflicts(dev.name, sDate, sTime, eDate, eTime);
     const isBusy = conflicts.length > 0;
     if (isBusy) busyCount++; else freeCount++;
     if (state.qcFilter === 'free' && isBusy) return;
 
     const est = dur.days > 0 ? estimateDevicePrice(dev.name, dur.days) : dev.d1;
     cards.push(
-      '<button type="button" data-qc-dev="' + dev.name.replace(/"/g, '&quot;') + '" data-qc-busy="' + (isBusy ? '1' : '0') + '" ' +
+      '<button type="button" data-qc-dev="' + esc(dev.name) + '" data-qc-busy="' + (isBusy ? '1' : '0') + '" ' +
       'class="text-left p-2.5 rounded-xl border transition shadow-sm ' +
       (isBusy ? 'bg-red-50/70 border-red-200 hover:bg-red-100/70' : 'bg-emerald-50/60 border-emerald-200 hover:bg-emerald-100/60') + '">' +
       '<div class="flex items-center justify-between gap-1">' +
-      '<span class="font-bold text-xs truncate">' + dev.name + '</span>' +
+      '<span class="font-bold text-xs truncate">' + esc(dev.name) + '</span>' +
       '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold shrink-0 ' +
       (isBusy ? 'bg-red-200 text-red-800' : 'bg-emerald-200 text-emerald-900') + '">' + (isBusy ? 'KÍN' : 'TRỐNG') + '</span>' +
       '</div>' +
@@ -790,9 +1155,9 @@ function renderQuickCheck() {
       const name = btn.getAttribute('data-qc-dev');
       const isBusy = btn.getAttribute('data-qc-busy') === '1';
       if (isBusy) {
-        alert('Thiết bị "' + name + '" đã bị giữ trong khoảng thời gian này.');
+        showDeviceOrders(name, findConflicts(name, sDate, sTime, eDate, eTime), { startDate: sDate, startTime: sTime, endDate: eDate, endTime: eTime });
       } else {
-        openBookingModal({ body: isLensName(name) ? 'Không body' : name, lens: isLensName(name) ? name : 'Không lấy lens', startDate: sDate, startTime: sTime, endDate: eDate, endTime: eTime });
+        openBookingModal(Object.assign(devicePrefill(name), { startDate: sDate, startTime: sTime, endDate: eDate, endTime: eTime }));
       }
     });
   });
@@ -820,7 +1185,7 @@ function renderMatrix() {
   document.getElementById('matrix-thead').innerHTML = thead;
 
   const filteredDevs = state.devices.filter(function (dev) {
-    if (dev.name === 'KIT KÈM THEO MÁY') return false;
+    if (dev.name === KIT_NAME || dev.group === 'acc') return false;
     if (state.matrixFilterGroup === 'all') return true;
     return dev.group === state.matrixFilterGroup;
   });
@@ -831,7 +1196,7 @@ function renderMatrix() {
       /canon/i.test(dev.name) ? '!bg-rose-50 text-rose-900 border-l-4 border-l-rose-500' : (
       /dji/i.test(dev.name) ? '!bg-sky-50 text-sky-900 border-l-4 border-l-sky-500' : ''
     ));
-    tbody += '<tr class="border-b border-stone-100"><td class="matrix-sticky-col px-2.5 py-2 font-bold text-[11px] border-r border-brand-border truncate max-w-[160px] ' + devNameCls + '">' + dev.name + '</td>';
+    tbody += '<tr class="border-b border-stone-100"><td class="matrix-sticky-col px-2.5 py-2 font-bold text-[11px] border-r border-brand-border truncate max-w-[160px] ' + devNameCls + '">' + esc(dev.name) + '</td>';
     for (let d = 1; d <= daysInMonth; d++) {
       const iso = y + '-' + pad2(m) + '-' + pad2(d);
       const dayOrders = state.rentals.filter(function (r) {
@@ -840,7 +1205,7 @@ function renderMatrix() {
       });
 
       if (!dayOrders.length) {
-        tbody += '<td data-cell-dev="' + dev.name.replace(/"/g, '&quot;') + '" data-cell-date="' + iso + '" class="cursor-pointer hover:bg-emerald-50 border-r border-stone-100 text-center py-1.5"></td>';
+        tbody += '<td data-cell-dev="' + esc(dev.name) + '" data-cell-date="' + iso + '" class="cursor-pointer hover:bg-emerald-50 border-r border-stone-100 text-center py-1.5"></td>';
       } else {
         const hasOvernight = dayOrders.some(function (r) { return r.endDate > iso; });
         const endingOrders = dayOrders.filter(function (r) { return r.endDate === iso; });
@@ -859,7 +1224,7 @@ function renderMatrix() {
             cellHtml = (state.timeFormat === 'prefix' ? 'Về ' : '') + maxEnd;
           }
         }
-        tbody += '<td data-cell-dev="' + dev.name.replace(/"/g, '&quot;') + '" data-cell-date="' + iso + '" class="cursor-pointer border-r border-white text-center py-1.5 px-0.5 font-extrabold text-[9.5px] whitespace-nowrap ' + cellCls + '">' + cellHtml + '</td>';
+        tbody += '<td data-cell-dev="' + esc(dev.name) + '" data-cell-date="' + iso + '" class="cursor-pointer border-r border-white text-center py-1.5 px-0.5 font-extrabold text-[9.5px] whitespace-nowrap ' + cellCls + '">' + cellHtml + '</td>';
       }
     }
     tbody += '</tr>';
@@ -867,47 +1232,125 @@ function renderMatrix() {
   document.getElementById('matrix-tbody').innerHTML = tbody;
 }
 
+function isOverdue(r) {
+  const end = parseDT(r.endDate, r.endTime, '23:59');
+  return !!end && end < new Date() && !/^done$/i.test(r.status || '') && !state.returnedOrders[rentalKey(r)];
+}
+function depositRowHtml(r) {
+  const done = isRefunded(r), n = parseNote(r.note);
+  return orderRowHtml(r, '<div class="shrink-0 text-right space-y-1 max-w-[40%]"><div class="text-xs font-extrabold tabular-nums ' + (done ? 'line-through text-brand-muted' : 'text-orange-700') + '">' + (n.cash > 0 ? fmtMoney(n.cash) : '📦 ' + esc(n.item)) + '</div>' +
+    '<button type="button" data-refund-idx="' + state.rentals.indexOf(r) + '" class="px-2 py-1.5 rounded-lg text-[11px] font-bold ' + (done ? 'bg-stone-100 text-brand-muted">Hoàn tác' : 'bg-brand-ok text-white">Đã hoàn') + '</button></div>');
+}
+// Đơn đi: nhắc số tiền còn phải thu khi giao máy
+function departRowHtml(r) {
+  const due = amountDue(r), idx = state.rentals.indexOf(r);
+  if (due) {
+    return orderRowHtml(r, '<div class="shrink-0 text-right space-y-1"><div class="text-[11px] font-extrabold text-brand-bad tabular-nums">' + (due.amount === null ? 'Chưa ghi<br>số đã cọc' : 'Thu ' + fmtMoney(due.amount)) + '</div>' +
+      '<button type="button" data-paid-idx="' + idx + '" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-brand-ok text-white">Đã thu đủ</button></div>');
+  }
+  if (!parseNote(r.note).paid) return orderRowHtml(r);
+  return orderRowHtml(r, '<button type="button" data-paid-idx="' + idx + '" class="shrink-0 px-2 py-1.5 rounded-lg text-[11px] font-bold bg-stone-100 text-brand-muted">✓ Đã thu đủ</button>');
+}
+function depositSummary(list) {
+  const cash = list.reduce(function (sum, r) { return sum + getCashDepositAmount(r); }, 0);
+  const items = list.filter(function (r) { return !!parseNote(r.note).item; }).length;
+  return [cash > 0 ? fmtMoney(cash) : '', items ? items + ' thiết bị' : ''].filter(Boolean).join(' + ');
+}
 function renderDailyOps() {
   const opsInput = document.getElementById('ops-date-input');
   const todayStr = toDateStr(new Date());
-  const selectedDate = (opsInput && opsInput.value) ? opsInput.value : todayStr;
+  const selectedDate = opsInput.value || todayStr;
+  const active = state.rentals.filter(function (r) { return !isCancelled(r); });
+  const isPending = function (r) { return !isRefunded(r); };
 
-  const departList = state.rentals.filter(function (r) {
-    return !isCancelled(r) && r.startDate === selectedDate;
-  });
-  const returnList = state.rentals.filter(function (r) {
-    return !isCancelled(r) && r.endDate === selectedDate;
-  });
+  const departList = active.filter(function (r) { return r.startDate === selectedDate; });
+  const returnList = active.filter(function (r) { return r.endDate === selectedDate; });
+  const overdue = returnList.filter(isOverdue).length;
 
+  document.getElementById('ops-date-label').textContent = (selectedDate === todayStr ? 'Hôm nay, ' : 'Ngày ') + fmtDateVN(selectedDate) + ' — chạm ô để xem chi tiết';
   document.getElementById('ops-depart-count').textContent = departList.length + ' đơn';
   document.getElementById('ops-return-count').textContent = returnList.length + ' đơn';
+  const toCollect = departList.filter(amountDue).length;
+  const collectBadge = document.getElementById('ops-collect-badge');
+  collectBadge.textContent = toCollect + ' cần thu';
+  collectBadge.classList.toggle('hidden', !toCollect);
+  const badge = document.getElementById('ops-overdue-badge');
+  badge.textContent = overdue + ' trễ';
+  badge.classList.toggle('hidden', !overdue);
 
-  const refundOrders = state.rentals.filter(function (r) {
-    return !isCancelled(r) && r.endDate === selectedDate && getCashDepositAmount(r) > 0 && !state.refundedDeposits[getDepositKey(r)];
-  });
-  const refundTotal = refundOrders.reduce(function (s, r) { return s + getCashDepositAmount(r); }, 0);
+  const deposits = returnList.filter(hasSecurity);
+  const refundText = depositSummary(deposits.filter(isPending));
   const refundValEl = document.getElementById('ops-refund-value');
-  if (refundValEl) {
-    if (refundTotal > 0) {
-      refundValEl.textContent = fmtMoney(refundTotal);
-      refundValEl.className = 'text-sm sm:text-base font-extrabold text-orange-700 mt-0.5 leading-tight tabular-nums';
-    } else {
-      refundValEl.textContent = 'Không có cọc cần hoàn';
-      refundValEl.className = 'text-[11px] sm:text-sm font-extrabold text-brand-muted mt-0.5 leading-tight tabular-nums';
-    }
+  if (refundText) {
+    refundValEl.textContent = refundText;
+    refundValEl.className = 'text-sm sm:text-base font-extrabold text-orange-700 mt-0.5 leading-tight tabular-nums';
+  } else {
+    refundValEl.textContent = deposits.length ? 'Đã hoàn hết cọc' : 'Không có cọc cần hoàn';
+    refundValEl.className = 'text-[11px] sm:text-sm font-extrabold text-brand-muted mt-0.5 leading-tight tabular-nums';
   }
+
+  // Khung chi tiết đang mở (đơn đi / đơn về / cọc)
+  const ordersBox = document.getElementById('ops-orders-box');
+  const depositBox = document.getElementById('ops-cash-deposit-box');
+  ordersBox.classList.toggle('hidden', state.opsPanel !== 'depart' && state.opsPanel !== 'return');
+  depositBox.classList.toggle('hidden', state.opsPanel !== 'refund');
+  const empty = '<div class="text-center text-[11px] text-brand-muted py-3">Không có đơn nào.</div>';
+  if (state.opsPanel === 'depart' || state.opsPanel === 'return') {
+    const isReturn = state.opsPanel === 'return';
+    const list = isReturn ? returnList : departList;
+    document.getElementById('ops-orders-box-title').textContent = (isReturn ? 'Đơn về ' : 'Đơn đi ') + fmtDateVN(selectedDate);
+    document.getElementById('ops-orders-box-list').innerHTML = list.map(function (r) {
+      if (!isReturn) return departRowHtml(r);
+      if (/^done$/i.test(r.status || '')) return orderRowHtml(r);
+      const done = !!state.returnedOrders[rentalKey(r)];
+      return orderRowHtml(r, '<div class="shrink-0 text-right space-y-1">' + (isOverdue(r) ? '<div class="text-[10px] font-extrabold text-brand-bad">TRỄ</div>' : '') +
+        '<button type="button" data-returned-idx="' + state.rentals.indexOf(r) + '" class="px-2 py-1.5 rounded-lg text-[11px] font-bold ' + (done ? 'bg-stone-100 text-brand-muted">✓ Đã nhận máy' : 'bg-brand-ok text-white">Nhận máy') + '</button></div>');
+    }).join('') || empty;
+  }
+  if (state.opsPanel === 'refund') {
+    document.getElementById('ops-cash-deposit-sum').textContent = refundText;
+    document.getElementById('ops-cash-deposit-list').innerHTML = deposits.map(depositRowHtml).join('') || empty;
+  }
+
+  // Banner nhắc cọc: luôn theo hôm nay
+  const due = active.filter(function (r) { return r.endDate === todayStr && hasSecurity(r) && isPending(r); });
+  document.getElementById('deposit-reminder-banner').classList.toggle('hidden', !due.length);
+  document.getElementById('deposit-reminder-sub').textContent = due.length + ' đơn trả máy hôm nay còn giữ cọc thế chân';
+  document.getElementById('deposit-reminder-total').textContent = depositSummary(due);
+  document.getElementById('deposit-reminder-list').innerHTML = due.map(depositRowHtml).join('');
 }
 
 function populateBookingDropdowns() {
+  document.getElementById('bk-acc').innerHTML = '<option value="">Không phụ kiện</option>' + state.devices.filter(function (d) { return d.group === 'acc'; })
+    .map(function (d) { return '<option value="' + esc(d.name) + '">' + esc(d.name) + '</option>'; }).join('');
+  [['bk-status', 'status', ['Đã cọc', 'Đã giao', 'Đã CK full', 'Đã chốt', 'Đã hủy']], ['bk-pickup', 'pickupPlace', ['Tại shop', 'Ship']], ['bk-return', 'returnPlace', ['Tại shop', 'Ship']]].forEach(function (x) {
+    const list = (state.options[x[1]] || []).length ? state.options[x[1]] : x[2];
+    document.getElementById(x[0]).innerHTML = list.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('');
+  });
   const bodySel = document.getElementById('bk-body');
   const lensSel = document.getElementById('bk-lens');
   const bodies = state.devices.filter(function (d) { return d.group === 'body'; });
   const lenses = state.devices.filter(function (d) { return d.group === 'lens'; });
 
   bodySel.innerHTML = '<option value="Không body">Không body</option>' +
-    bodies.map(function (d) { return '<option value="' + d.name.replace(/"/g, '&quot;') + '">' + d.name + '</option>'; }).join('');
+    bodies.map(function (d) { return '<option value="' + esc(d.name) + '">' + esc(d.name) + '</option>'; }).join('');
   lensSel.innerHTML = '<option value="Không lấy lens">Không lấy lens</option>' +
-    lenses.map(function (d) { return '<option value="' + d.name.replace(/"/g, '&quot;') + '">' + d.name + '</option>'; }).join('');
+    lenses.map(function (d) { return '<option value="' + esc(d.name) + '">' + esc(d.name) + '</option>'; }).join('');
+}
+
+// Tiền phụ kiện: tự tính theo bảng giá. Đơn cũ không đổi máy/ngày thì giữ số đang có trên Sheet.
+function bookingAccPrice() {
+  const v = function (id) { return document.getElementById(id).value; };
+  const er = state.editingRental;
+  if (er && state.editPriceMode !== 'recalc' && v('bk-acc') === (er.acc1 || '')) return Number(er.accPrice) || 0;
+  const days = calcDays(v('bk-start-date'), v('bk-start-time'), v('bk-end-date'), v('bk-end-time')).days;
+  return estimateDevicePrice(v('bk-acc'), days) + (er ? estimateDevicePrice(er.acc2, days) : 0);
+}
+function bookingTotal(bp, lp, disc) {
+  const ap = bookingAccPrice();
+  document.getElementById('bk-acc-price').textContent = ap ? '+' + fmtMoney(ap) : '';
+  document.getElementById('bk-ctv-note').classList.toggle('hidden', !isCtv(document.getElementById('bk-customer-name').value));
+  return calcTotal(bp + lp + ap, disc, document.getElementById('bk-customer-name').value);
 }
 
 function recalcBookingModal() {
@@ -919,14 +1362,60 @@ function recalcBookingModal() {
   const lens = document.getElementById('bk-lens').value;
   const disc = Math.max(0, Math.min(100, Number(document.getElementById('bk-discount').value) || 0));
 
-  if (!state.editingRental || state.editPriceMode === 'recalc') {
+  if (state.editPriceMode === 'recalc') {
     const dur = calcDays(sDate, sTime, eDate, eTime);
     const bp = estimateDevicePrice(body, dur.days);
     const lp = estimateDevicePrice(lens, dur.days);
     document.getElementById('bk-price-body').value = fmtNumberDot(bp);
     document.getElementById('bk-price-lens').value = fmtNumberDot(lp);
-    document.getElementById('bk-total').value = fmtNumberDot(Math.round((bp + lp) * (1 - disc / 100)));
+    document.getElementById('bk-total').value = fmtNumberDot(bookingTotal(bp, lp, disc));
+    updateHoldRemain();
   }
+  else syncManualTotal();
+  updateConflictWarning();
+}
+
+function bookingConflicts() {
+  const v = function (id) { return document.getElementById(id).value; };
+  if (isCancelled({ status: v('bk-status') })) return [];
+  const out = [];
+  [v('bk-body'), v('bk-lens')].forEach(function (name) {
+    if (/^không/i.test(name)) return;
+    findConflicts(name, v('bk-start-date'), v('bk-start-time'), v('bk-end-date'), v('bk-end-time'), state.editingRental)
+      .forEach(function (r) { out.push({ name: name, r: r }); });
+  });
+  return out;
+}
+// Đọc / hiện phần cọc trong form
+function setDepositFields(note) {
+  const n = parseNote(note);
+  document.getElementById('bk-hold').value = fmtNumberDot(n.hold);
+  document.getElementById('bk-sec-type').value = n.cash > 0 ? 'cash' : (n.item ? 'item' : '');
+  document.getElementById('bk-cash-deposit').value = n.cash > 0 ? fmtNumberDot(n.cash) : '';
+  document.getElementById('bk-sec-item').value = n.item;
+  document.getElementById('bk-note').value = n.text;
+  toggleSecurityFields();
+}
+function toggleSecurityFields() {
+  const type = document.getElementById('bk-sec-type').value;
+  document.getElementById('bk-cash-deposit').classList.toggle('hidden', type !== 'cash');
+  document.getElementById('bk-sec-item').classList.toggle('hidden', type !== 'item');
+}
+function updateHoldRemain() {
+  const hold = parseMoneyInput(document.getElementById('bk-hold').value);
+  const total = parseMoneyInput(document.getElementById('bk-total').value);
+  const paid = state.editingRental && parseNote(state.editingRental.note).paid;
+  document.getElementById('bk-hold-remain').textContent = !hold ? 'Để 0 nếu khách không cọc giữ lịch.' :
+    paid ? 'Đã thu đủ phần còn lại.' :
+    hold < total ? 'Còn thu khi nhận máy: ' + fmtMoney(total - hold) : 'Số cọc phải nhỏ hơn thành tiền.';
+}
+function updateConflictWarning() {
+  const el = document.getElementById('bk-conflict-warn');
+  const list = bookingConflicts();
+  el.classList.toggle('hidden', !list.length);
+  el.textContent = list.length ? '⚠️ Trùng lịch: ' + list.map(function (c) {
+    return c.name + ' (' + (c.r.customerName || 'khách') + ', ' + fmtDateVN(c.r.startDate) + ' ' + (c.r.startTime || '') + ' → ' + fmtDateVN(c.r.endDate) + ' ' + (c.r.endTime || '') + ')';
+  }).join('; ') : '';
 }
 
 function syncManualTotal() {
@@ -938,7 +1427,26 @@ function syncManualTotal() {
   const disc = Math.max(0, Math.min(100, Number(document.getElementById('bk-discount').value) || 0));
   bpEl.value = fmtNumberDot(bp);
   lpEl.value = fmtNumberDot(lp);
-  totEl.value = fmtNumberDot(Math.round((bp + lp) * (1 - disc / 100)));
+  totEl.value = fmtNumberDot(bookingTotal(bp, lp, disc));
+  updateHoldRemain();
+}
+
+// Sheet có thể trả '10%', 10 hoặc 0.1
+function parseDiscount(v) {
+  const n = parseFloat(String(v == null ? 0 : v).replace(',', '.')) || 0;
+  return Math.round((n > 0 && n < 1 && !/%/.test(String(v)) ? n * 100 : n) * 100) / 100;
+}
+
+// Đơn đang theo đúng giá bảng thì đổi ngày/máy sẽ tự tính lại; đơn đã sửa giá tay thì giữ nguyên giá.
+function usesListPrice(r) {
+  const days = calcDays(r.startDate, r.startTime, r.endDate, r.endTime).days;
+  const near = function (a, b) { return Math.abs(a - (Number(b) || 0)) < 1; };
+  return near(estimateDevicePrice(r.body, days), r.bodyPrice) && near(estimateDevicePrice(r.lens, days), r.lensPrice);
+}
+function pickOption(id, wanted) {
+  const sel = document.getElementById(id);
+  sel.value = wanted;
+  if (sel.selectedIndex < 0) sel.selectedIndex = 0;
 }
 
 function openBookingModal(prefill) {
@@ -950,30 +1458,34 @@ function openBookingModal(prefill) {
 
   if (state.editingRental) {
     const er = state.editingRental;
-    state.editPriceMode = 'keep';
+    state.editPriceMode = usesListPrice(er) ? 'recalc' : 'keep';
     banner.classList.remove('hidden');
-    submitBtn.textContent = 'Lưu thay đổi & Đồng bộ Sheet';
+    document.getElementById('bk-edit-banner-text').textContent = 'Đang sửa đơn: ' + (er.customerName || er.customerPhone || 'Khách hàng');
+    document.getElementById('btn-drop-local').classList.toggle('hidden', !er._local);
+    document.getElementById('btn-drop-local').textContent = er._orig ? 'Bỏ bản sửa' : 'Xóa đơn này';
+    submitBtn.textContent = 'Lưu & Cập nhật Sheet';
     document.getElementById('bk-start-date').value = er.startDate || '';
-    document.getElementById('bk-start-time').value = er.startTime || '09:00';
+    document.getElementById('bk-start-time').value = er.startTime || '';
     document.getElementById('bk-end-date').value = er.endDate || '';
-    document.getElementById('bk-end-time').value = er.endTime || '18:00';
-    document.getElementById('bk-body').value = er.body || 'Không body';
-    document.getElementById('bk-lens').value = er.lens || 'Không lấy lens';
+    document.getElementById('bk-end-time').value = er.endTime || '';
+    setSelectValue(document.getElementById('bk-body'), er.body || 'Không body');
+    setSelectValue(document.getElementById('bk-lens'), er.lens || 'Không lấy lens');
+    setSelectValue(document.getElementById('bk-acc'), er.acc1 || '');
     document.getElementById('bk-customer-name').value = er.customerName || '';
     document.getElementById('bk-customer-phone').value = er.customerPhone || '';
-    document.getElementById('bk-status').value = er.status || 'Đã chốt';
-    document.getElementById('bk-pickup').value = er.pickupPlace || 'Tại shop';
-    document.getElementById('bk-return').value = er.returnPlace || 'Tại shop';
-    document.getElementById('bk-note').value = er.note || '';
-    document.getElementById('bk-cash-deposit').value = fmtNumberDot(getCashDepositAmount(er));
-    document.getElementById('bk-discount').value = parseInt(String(er.discount || '0'), 10) || 0;
+    setSelectValue(document.getElementById('bk-status'), er.status || '');
+    setSelectValue(document.getElementById('bk-pickup'), er.pickupPlace || '');
+    setSelectValue(document.getElementById('bk-return'), er.returnPlace || '');
+    setDepositFields(er.note);
+    document.getElementById('bk-discount').value = parseDiscount(er.discount);
     document.getElementById('bk-price-body').value = fmtNumberDot(er.bodyPrice || 0);
     document.getElementById('bk-price-lens').value = fmtNumberDot(er.lensPrice || 0);
+    bookingTotal(0, 0, 0); // chỉ để hiện tiền phụ kiện, tổng giữ theo Sheet
     document.getElementById('bk-total').value = fmtNumberDot(er.total || 0);
   } else {
     state.editPriceMode = 'recalc';
     banner.classList.add('hidden');
-    submitBtn.textContent = 'Lưu & Đẩy về Google Sheet';
+    submitBtn.textContent = 'Lưu & Đẩy về Sheet';
     document.getElementById('bk-start-date').value = p.startDate || document.getElementById('qc-start-date').value;
     document.getElementById('bk-start-time').value = p.startTime || document.getElementById('qc-start-time').value || '09:00';
     document.getElementById('bk-end-date').value = p.endDate || document.getElementById('qc-end-date').value;
@@ -982,11 +1494,16 @@ function openBookingModal(prefill) {
     if (p.lens) document.getElementById('bk-lens').value = p.lens;
     document.getElementById('bk-customer-name').value = '';
     document.getElementById('bk-customer-phone').value = '';
-    document.getElementById('bk-note').value = '';
-    document.getElementById('bk-cash-deposit').value = '0';
+    setDepositFields('');
     document.getElementById('bk-discount').value = '0';
+    document.getElementById('bk-acc').value = '';
+    pickOption('bk-status', 'Đã cọc');
+    pickOption('bk-pickup', 'Tại shop');
+    pickOption('bk-return', 'Tại shop');
     recalcBookingModal();
   }
+  updateConflictWarning();
+  updateHoldRemain();
   openModal('modal-booking');
 }
 
@@ -1005,38 +1522,39 @@ function renderEditSearchResults() {
     box.innerHTML = '<div class="text-center text-xs text-brand-muted py-6">Không tìm thấy đơn phù hợp.</div>';
     return;
   }
-  box.innerHTML = matches.map(function (r) {
-    const idx = state.rentals.indexOf(r);
-    const cust = [r.customerName, r.customerPhone].filter(Boolean).join(' · ') || 'Khách hàng';
-    return '<button type="button" data-edit-idx="' + idx + '" class="w-full text-left p-3 rounded-xl bg-stone-50 hover:bg-orange-50 border border-brand-border transition space-y-1">' +
-      '<div class="font-bold text-xs">' + cust + '</div>' +
-      '<div class="text-[11px] text-brand-muted tabular-nums">' +
-      fmtDateVN(r.startDate) + ' ' + (r.startTime || '') + ' → ' + fmtDateVN(r.endDate) + '</div></button>';
-  }).join('');
-
-  box.querySelectorAll('button[data-edit-idx]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      const idx = Number(btn.getAttribute('data-edit-idx'));
-      const target = state.rentals[idx];
-      if (!target) return;
-      closeModal('modal-edit-search');
-      openBookingModal({ _editRental: target });
-    });
-  });
+  box.innerHTML = matches.map(function (r) { return orderRowHtml(r); }).join('');
 }
 
 function showReceiptModal(r) {
-  const gear = [r.body, r.lens].filter(Boolean).join(' + ') || 'Thiết bị Lens Fuji';
+  const gear = [r.body, r.lens, r.acc1, r.acc2].filter(Boolean).join(' + ') || 'Thiết bị Lens Fuji';
   const cust = r.customerName || 'Khách hàng';
   const phone = r.customerPhone || '—';
   const totalTxt = fmtMoney(r.total);
+  const n = parseNote(r.note), total = Number(r.total) || 0;
+  const paid = n.paid || /full|^done$/i.test(String(r.status || '').trim());
+  // Thành tiền giữ nguyên; bên dưới ghi rõ đã cọc bao nhiêu, còn bao nhiêu
+  const money = [];
+  if (n.hold > 0) money.push(['Đã cọc giữ lịch', fmtMoney(n.hold)]);
+  if (paid) money.push(['Thanh toán', 'Đã thanh toán đủ']);
+  else if (n.hold > 0) money.push(['Còn thanh toán khi nhận máy', fmtMoney(total - n.hold)]);
+  if (n.cash > 0) money.push(['Cọc thế chân', fmtMoney(n.cash) + ' (hoàn khi trả máy)']);
+  if (n.item) money.push(['Cọc thế chân', n.item + ' (hoàn khi trả máy)']);
   document.getElementById('receipt-body').innerHTML =
-    '<div class="flex justify-between gap-2"><span class="text-brand-muted">Khách:</span><span class="font-bold">' + cust + '</span></div>' +
-    '<div class="flex justify-between gap-2"><span class="text-brand-muted">SĐT:</span><span class="font-bold tabular-nums">' + phone + '</span></div>' +
-    '<div class="flex justify-between gap-2"><span class="text-brand-muted">Thiết bị:</span><span class="font-bold">' + gear + '</span></div>' +
-    '<div class="flex justify-between gap-2"><span class="text-brand-muted">Nhận:</span><span class="font-semibold">' + fmtDateVN(r.startDate) + ' ' + r.startTime + '</span></div>' +
-    '<div class="flex justify-between gap-2"><span class="text-brand-muted">Trả:</span><span class="font-semibold">' + fmtDateVN(r.endDate) + ' ' + r.endTime + '</span></div>' +
-    '<div class="pt-2 mt-1 border-t border-stone-200 flex justify-between items-center"><span class="font-bold">Tổng:</span><span class="text-base font-black text-brand-accent tabular-nums">' + totalTxt + '</span></div>';
+    '<div class="flex justify-between gap-2"><span class="text-brand-muted">Khách:</span><span class="font-bold">' + esc(cust) + '</span></div>' +
+    '<div class="flex justify-between gap-2"><span class="text-brand-muted">SĐT:</span><span class="font-bold tabular-nums">' + esc(phone) + '</span></div>' +
+    '<div class="flex justify-between gap-2"><span class="text-brand-muted">Thiết bị:</span><span class="font-bold">' + esc(gear) + '</span></div>' +
+    '<div class="flex justify-between gap-2"><span class="text-brand-muted">Nhận:</span><span class="font-semibold">' + esc(fmtDateVN(r.startDate) + ' ' + r.startTime) + '</span></div>' +
+    '<div class="flex justify-between gap-2"><span class="text-brand-muted">Trả:</span><span class="font-semibold">' + esc(fmtDateVN(r.endDate) + ' ' + r.endTime) + '</span></div>' +
+    '<div class="pt-2 mt-1 border-t border-stone-200 flex justify-between items-center"><span class="font-bold">Tổng:</span><span class="text-base font-black text-brand-accent tabular-nums">' + totalTxt + '</span></div>' +
+    money.map(function (x) { return '<div class="flex justify-between gap-2"><span class="text-brand-muted">' + x[0] + ':</span><span class="font-bold tabular-nums text-right">' + esc(x[1]) + '</span></div>'; }).join('');
+  state.lastReceiptText = [
+    'LENS FUJI — XÁC NHẬN GIỮ LỊCH',
+    'Khách: ' + cust + (r.customerPhone ? ' - ' + r.customerPhone : ''),
+    'Thiết bị: ' + gear,
+    'Nhận: ' + fmtDateVN(r.startDate) + ' ' + r.startTime + ' (' + r.pickupPlace + ')',
+    'Trả: ' + fmtDateVN(r.endDate) + ' ' + r.endTime + ' (' + r.returnPlace + ')',
+    'Tổng: ' + totalTxt
+  ].concat(money.map(function (x) { return x[0] + ': ' + x[1]; }), 'Vui lòng mang theo CCCD khi nhận thiết bị. Cảm ơn bạn!').filter(Boolean).join('\n');
   openModal('modal-receipt');
 }
 
@@ -1046,12 +1564,38 @@ async function submitBooking() {
   const eDate = document.getElementById('bk-end-date').value;
   const eTime = document.getElementById('bk-end-time').value;
   const dur = calcDays(sDate, sTime, eDate, eTime);
+  updateConflictWarning();
   const bodyVal = document.getElementById('bk-body').value;
   const lensVal = document.getElementById('bk-lens').value;
-  const cashDeposit = parseMoneyInput(document.getElementById('bk-cash-deposit').value);
-  let noteText = document.getElementById('bk-note').value.trim();
-  if (cashDeposit > 0 && !/CỌC\s*TM\s*:/i.test(noteText)) {
-    noteText = ('[CỌC TM: ' + fmtNumberDot(cashDeposit) + '] ' + noteText).trim();
+  const editing = state.editingRental;
+  if (editing && state.rentals.indexOf(editing) < 0) return showToast('Đơn này vừa bị đổi trên Sheet. Đóng lại, mở đơn và sửa lại giúp nhé.', true);
+  if (isCancelled({ status: document.getElementById('bk-status').value })) {
+    if (!editing) return showToast('Đơn mới không chọn "Đã hủy" được.', true);
+    if (cancelRental(editing)) { state.editingRental = null; closeModal('modal-booking'); }
+    return;
+  }
+  const secType = document.getElementById('bk-sec-type').value;
+  const total = parseMoneyInput(document.getElementById('bk-total').value);
+  const dep = {
+    hold: parseMoneyInput(document.getElementById('bk-hold').value),
+    cash: secType === 'cash' ? parseMoneyInput(document.getElementById('bk-cash-deposit').value) : 0,
+    item: secType === 'item' ? document.getElementById('bk-sec-item').value.trim() : '',
+    text: document.getElementById('bk-note').value.trim(), paid: false, refunded: false
+  };
+  if (!(dur.days > 0)) return showToast('Ngày giờ trả phải sau ngày giờ nhận.', true);
+  if (bodyVal === 'Không body' && lensVal === 'Không lấy lens') return showToast('Chọn ít nhất 1 body hoặc lens.', true);
+  if (!document.getElementById('bk-customer-name').value.trim() && !document.getElementById('bk-customer-phone').value.trim()) return showToast('Nhập tên khách hoặc số điện thoại.', true);
+  if (dep.hold > 0 && dep.hold >= total) return showToast('Cọc giữ lịch phải nhỏ hơn thành tiền. Khách trả đủ rồi thì chọn "Đã CK full".', true);
+  if (secType === 'cash' && !dep.cash) return showToast('Nhập số tiền cọc thế chân.', true);
+  if (secType === 'item' && !dep.item) return showToast('Ghi rõ khách cọc thiết bị gì.', true);
+  if (bookingConflicts().length && !confirm(document.getElementById('bk-conflict-warn').textContent + '\n\nVẫn lưu đơn này?')) return;
+  let noteText = buildNote(dep);
+  if (editing) {
+    const old = parseNote(editing.note);
+    dep.paid = old.paid;
+    dep.refunded = old.refunded && old.cash === dep.cash && old.item === dep.item;
+    // Không đụng gì tới cọc và ghi chú thì giữ nguyên văn ghi chú trên Sheet
+    noteText = buildNote(dep) === buildNote(old) ? editing.note : buildNote(dep);
   }
 
   const rental = {
@@ -1071,29 +1615,33 @@ async function submitBooking() {
     returnPlace: document.getElementById('bk-return').value,
     bodyPrice: parseMoneyInput(document.getElementById('bk-price-body').value),
     lensPrice: parseMoneyInput(document.getElementById('bk-price-lens').value),
-    cashDeposit: cashDeposit,
+    acc1: document.getElementById('bk-acc').value,
+    accPrice: bookingAccPrice(),
     discount: String(document.getElementById('bk-discount').value || '0') + '%',
-    total: parseMoneyInput(document.getElementById('bk-total').value),
+    total: total,
     note: noteText
   };
 
-  const editing = state.editingRental;
+  const discPct = parseDiscount(rental.discount);
+  rental._autoPrice = !state.isLive && usesListPrice(rental) &&
+    Math.abs(rental.total - calcTotal(rental.bodyPrice + rental.lensPrice + rental.accPrice, discPct, rental.customerName)) < 1;
   if (editing) {
-    Object.assign(editing, rental);
+    applyEdit(editing, rental);
     state.editingRental = null;
-    if (state.isLive) { lsSet(STORAGE_DATA, { rentals: state.rentals, prices: state.prices, report: state.reportMeta, updatedAt: state.updatedAt }); }
+    const saved = saveSnapshot();
     closeModal('modal-booking');
     renderAll();
-    showToast('✅ Đã sửa đơn trên máy!');
+    if (saved) autoPush();
     return;
   }
 
+  rental._local = 'new';
   state.rentals.push(rental);
-  if (state.isLive) { lsSet(STORAGE_DATA, { rentals: state.rentals, prices: state.prices, report: state.reportMeta, updatedAt: state.updatedAt }); }
+  const saved = saveSnapshot();
   closeModal('modal-booking');
   renderAll();
   showReceiptModal(rental);
-  showToast('✅ Đã lưu đơn thuê!');
+  if (saved) autoPush();
 }
 
 function renderReport() {
@@ -1115,12 +1663,17 @@ function renderReport() {
   validRentals.forEach(function (r) {
     rentalRev += Number(r.total) || 0;
     if (/6h|giờ/i.test(String(r.type || '')) || Number(r.days) <= 0.5) hourOrders++; else dayOrders++;
-    [
+    // Chia tổng tiền thực thu (sau chiết khấu) cho từng máy, để cộng lại đúng bằng doanh thu thuê
+    const parts = [
       { nm: r.body, p: Number(r.bodyPrice) || 0 },
-      { nm: r.lens, p: Number(r.lensPrice) || 0 }
-    ].forEach(function (part) {
-      const clean = String(part.nm || '').trim();
-      if (!clean || /không/i.test(clean)) return;
+      { nm: r.lens, p: Number(r.lensPrice) || 0 },
+      { nm: Number(r.accPrice) > 0 ? 'Phụ kiện' : '', p: Number(r.accPrice) || 0 }
+    ].filter(function (part) { return part.nm && !/không/i.test(part.nm) && (part.nm !== KIT_NAME || part.p > 0); });
+    const priced = parts.reduce(function (sum, part) { return sum + part.p; }, 0);
+    parts.forEach(function (part, i) {
+      const total = Number(r.total) || 0;
+      part.p = priced > 0 ? total * part.p / priced : (i === 0 ? total : 0);
+      const clean = String(part.nm).trim();
       if (!devStats[clean]) devStats[clean] = { name: clean, count: 0, days: 0, rev: 0 };
       devStats[clean].count += 1;
       devStats[clean].days += Number(r.days) || 0;
@@ -1151,14 +1704,14 @@ function renderReport() {
 
   document.getElementById('extra-list').innerHTML = extras.length ? extras.map(function (it, idx) {
     return '<div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-emerald-50/60 border border-emerald-100 text-xs">' +
-      '<span class="font-semibold truncate">' + it.name + '</span>' +
+      '<span class="font-semibold truncate">' + esc(it.name) + '</span>' +
       '<div class="flex items-center gap-2 shrink-0"><span class="font-extrabold text-brand-ok tabular-nums">' + fmtMoney(it.amount) + '</span>' +
       '<button type="button" data-del-extra-i="' + idx + '" class="text-stone-400 hover:text-red-600 font-bold">×</button></div></div>';
   }).join('') : '<div class="text-center text-[11px] text-brand-muted py-3">Chưa có dịch vụ Extra.</div>';
 
   document.getElementById('cost-list').innerHTML = costs.length ? costs.map(function (it, idx) {
     return '<div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-red-50/50 border border-red-100 text-xs">' +
-      '<span class="font-semibold truncate">' + it.name + '</span>' +
+      '<span class="font-semibold truncate">' + esc(it.name) + '</span>' +
       '<div class="flex items-center gap-2 shrink-0"><span class="font-extrabold text-brand-bad tabular-nums">' + fmtMoney(it.amount) + '</span>' +
       '<button type="button" data-del-cost-i="' + idx + '" class="text-stone-400 hover:text-red-600 font-bold">×</button></div></div>';
   }).join('') : '<div class="text-center text-[11px] text-brand-muted py-3">Chưa có khoản chi P&L.</div>';
@@ -1166,21 +1719,13 @@ function renderReport() {
   document.querySelectorAll('[data-del-extra-i]').forEach(function (b) {
     b.onclick = function () {
       const i = Number(b.getAttribute('data-del-extra-i'));
-      if (state.extrasByMonth[mk]) {
-        state.extrasByMonth[mk].splice(i, 1);
-        lsSet(STORAGE_EXTRAS, state.extrasByMonth);
-        renderReport();
-      }
+      deleteFinance('extra', state.extrasByMonth, STORAGE_EXTRAS, mk, i);
     };
   });
   document.querySelectorAll('[data-del-cost-i]').forEach(function (b) {
     b.onclick = function () {
       const i = Number(b.getAttribute('data-del-cost-i'));
-      if (state.costsByMonth[mk]) {
-        state.costsByMonth[mk].splice(i, 1);
-        lsSet(STORAGE_COSTS, state.costsByMonth);
-        renderReport();
-      }
+      deleteFinance('cost', state.costsByMonth, STORAGE_COSTS, mk, i);
     };
   });
 
@@ -1193,13 +1738,17 @@ function renderReport() {
   document.getElementById('report-chart').innerHTML = top8.length ? top8.map(function (x) {
     const val = state.chartMode === 'count' ? x.count : x.rev;
     const pct = Math.max(4, Math.round((val / maxVal) * 100));
-    return '<div class="space-y-1"><div class="flex justify-between text-xs"><span class="font-bold truncate">' + x.name + '</span><span class="font-extrabold text-brand-accent tabular-nums">' + (state.chartMode === 'count' ? (val + ' lượt') : fmtMoney(val)) + '</span></div>' +
+    return '<div class="space-y-1"><div class="flex justify-between text-xs"><span class="font-bold truncate">' + esc(x.name) + '</span><span class="font-extrabold text-brand-accent tabular-nums">' + (state.chartMode === 'count' ? (val + ' lượt') : fmtMoney(val)) + '</span></div>' +
       '<div class="h-2.5 rounded-full bg-stone-100 overflow-hidden"><div class="h-full rounded-full bg-brand-accent" style="width:' + pct + '%"></div></div></div>';
   }).join('') : '<div class="text-center text-xs text-brand-muted py-4">Chưa có dữ liệu.</div>';
 
-  document.getElementById('rpt-table-body').innerHTML = rows.length ? rows.map(function (x) {
+  const q = document.getElementById('rpt-search').value.trim().toLowerCase();
+  const sortBy = document.getElementById('rpt-sort').value;
+  const tableRows = rows.filter(function (x) { return !q || x.name.toLowerCase().includes(q); })
+    .sort(function (a, b) { return sortBy === 'count' ? (b.count - a.count) : (b.rev - a.rev); });
+  document.getElementById('rpt-table-body').innerHTML = tableRows.length ? tableRows.map(function (x) {
     const share = rentalRev > 0 ? Math.round((x.rev / rentalRev) * 1000) / 10 : 0;
-    return '<tr><td class="py-2 px-3 font-bold">' + x.name + '</td>' +
+    return '<tr><td class="py-2 px-3 font-bold">' + esc(x.name) + '</td>' +
       '<td class="py-2 px-2 text-center font-semibold tabular-nums">' + x.count + '</td>' +
       '<td class="py-2 px-2 text-center text-brand-muted tabular-nums">' + (Math.round(x.days * 10) / 10) + '</td>' +
       '<td class="py-2 px-3 text-right font-extrabold text-brand-accent tabular-nums">' + fmtMoney(x.rev) + '</td>' +
@@ -1216,6 +1765,83 @@ function renderAll() {
 }
 
 function bindEvents() {
+  const monthLabel = function (k) { return 'T' + k.slice(5) + '/' + k.slice(0, 4); };
+  document.getElementById('jump-months').innerHTML = [0, 1].map(monthKey).filter(function (k) { return k !== '2027-02'; }).map(function (k) {
+    return '<button type="button" data-jump-month="' + k + '" class="px-2.5 py-1 rounded-lg border border-brand-border bg-white text-[11px] font-semibold">' + monthLabel(k) + '</button>';
+  }).join('');
+  document.getElementById('rpt-months').innerHTML = [-2, -1, 0, 1].map(monthKey).map(function (k) {
+    return '<button type="button" data-rpt-month="' + k + '" class="rpt-month-btn">' + monthLabel(k) + '</button>';
+  }).join('');
+
+  // Bấm trong mọi danh sách đơn: mở sửa, đánh dấu hoàn cọc, đánh dấu nhận máy
+  document.addEventListener('click', function (ev) {
+    const t = ev.target.closest('[data-order-idx],[data-refund-idx],[data-returned-idx],[data-paid-idx]');
+    if (!t) return;
+    if (t.hasAttribute('data-order-idx')) {
+      const r = state.rentals[Number(t.getAttribute('data-order-idx'))];
+      if (!r) return;
+      closeModal('modal-edit-search'); closeModal('modal-orders');
+      openBookingModal({ _editRental: r });
+      return;
+    }
+    const kind = ['refund', 'returned', 'paid'].find(function (k) { return t.hasAttribute('data-' + k + '-idx'); });
+    const r = state.rentals[Number(t.getAttribute('data-' + kind + '-idx'))];
+    if (!r) return;
+    if (kind === 'returned') {
+      const key = rentalKey(r);
+      if (state.returnedOrders[key]) delete state.returnedOrders[key]; else state.returnedOrders[key] = true;
+      lsSet(STORAGE_RETURNED, state.returnedOrders);
+      renderDailyOps();
+      return;
+    }
+    // Đã hoàn cọc / đã thu đủ: ghi thẻ vào ghi chú để Sheet và các máy khác cùng thấy
+    const n = parseNote(r.note);
+    if (kind === 'refund') {
+      n.refunded = !isRefunded(r);
+      delete state.refundedDeposits[getDepositKey(r)];
+      lsSet(STORAGE_REFUNDED, state.refundedDeposits);
+    } else n.paid = !n.paid;
+    applyEdit(r, { note: buildNote(n) });
+    renderAll();
+    if (saveSnapshot()) autoPush();
+  });
+  [['ops-depart-card', 'depart'], ['ops-return-card', 'return'], ['ops-refund-card', 'refund']].forEach(function (x) {
+    document.getElementById(x[0]).addEventListener('click', function () {
+      state.opsPanel = state.opsPanel === x[1] ? '' : x[1];
+      renderDailyOps();
+    });
+  });
+  document.getElementById('ops-orders-box-close').addEventListener('click', function () { state.opsPanel = ''; renderDailyOps(); });
+  document.getElementById('modal-orders-new').addEventListener('click', function () {
+    closeModal('modal-orders');
+    openBookingModal(state.ordersContext);
+  });
+  document.getElementById('matrix-tbody').addEventListener('click', function (ev) {
+    const td = ev.target.closest('[data-cell-dev]');
+    if (!td) return;
+    const name = td.getAttribute('data-cell-dev'), iso = td.getAttribute('data-cell-date');
+    const next = new Date(iso + 'T12:00:00'); next.setDate(next.getDate() + 1);
+    const range = { startDate: iso, startTime: '09:00', endDate: toDateStr(next), endTime: '18:00' };
+    const orders = state.rentals.filter(function (r) {
+      return !isCancelled(r) && (r.body === name || r.lens === name) && r.startDate <= iso && r.endDate >= iso;
+    });
+    if (orders.length) showDeviceOrders(name, orders, range);
+    else openBookingModal(Object.assign(devicePrefill(name), range));
+  });
+  document.getElementById('btn-recalc-price').addEventListener('click', function () {
+    state.editPriceMode = 'recalc'; recalcBookingModal();
+  });
+  document.getElementById('btn-drop-local').addEventListener('click', function () {
+    const r = state.editingRental;
+    if (!r || !r._local) return;
+    if (!confirm(r._orig ? 'Bỏ các thay đổi và quay về bản gốc?' : 'Xóa hẳn đơn này khỏi máy?')) return;
+    const i = state.rentals.indexOf(r);
+    if (r._orig) state.rentals[i] = r._orig; else state.rentals.splice(i, 1);
+    state.editingRental = null;
+    saveSnapshot(); closeModal('modal-booking'); renderAll();
+  });
+  document.getElementById('bk-status').addEventListener('change', updateConflictWarning);
+
   document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
     btn.addEventListener('click', function () { closeModal(btn.getAttribute('data-close-modal')); });
   });
@@ -1237,10 +1863,7 @@ function bindEvents() {
   });
 
   document.getElementById('btn-open-settings').addEventListener('click', function () {
-    document.getElementById('cfg-exec-url').value = state.config.execUrl || '';
-    document.getElementById('cfg-secret-key').value = state.config.secretKey || '';
-    document.getElementById('cfg-month').value = state.config.month || 'T12';
-    openModal('modal-settings');
+    openSettings();
   });
   document.getElementById('btn-save-cfg').addEventListener('click', function () {
     state.config = {
@@ -1272,6 +1895,20 @@ function bindEvents() {
     state.editingRental = null;
     closeModal('modal-booking');
   });
+
+  ['qc-start-date', 'qc-start-time', 'qc-end-date', 'qc-end-time'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', function () {
+      const start = document.getElementById('qc-start-date').value;
+      const end = document.getElementById('qc-end-date');
+      // Dời ngày nhận qua sau ngày trả thì tự đẩy ngày trả sang hôm sau
+      if (id === 'qc-start-date' && start && end.value < start) {
+        const d = new Date(start + 'T12:00:00'); d.setDate(d.getDate() + 1);
+        end.value = toDateStr(d);
+      }
+      renderQuickCheck();
+    });
+  });
+  document.getElementById('qc-search').addEventListener('input', renderQuickCheck);
 
   document.querySelectorAll('.qc-filter-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -1314,26 +1951,50 @@ function bindEvents() {
     renderMatrix();
   });
 
-  ['bk-start-date', 'bk-start-time', 'bk-end-date', 'bk-end-time', 'bk-body', 'bk-lens', 'bk-discount'].forEach(function (id) {
+  ['bk-start-date', 'bk-start-time', 'bk-end-date', 'bk-end-time', 'bk-body', 'bk-lens', 'bk-acc'].forEach(function (id) {
     document.getElementById(id).addEventListener('change', recalcBookingModal);
+  });
+  document.getElementById('bk-discount').addEventListener('input', syncManualTotal);
+  let wasCtv = false;
+  document.getElementById('bk-customer-name').addEventListener('focus', function () { wasCtv = isCtv(this.value); });
+  document.getElementById('bk-customer-name').addEventListener('input', function () {
+    if (isCtv(this.value) !== wasCtv) { wasCtv = !wasCtv; syncManualTotal(); }
   });
   document.getElementById('bk-price-body').addEventListener('input', syncManualTotal);
   document.getElementById('bk-price-lens').addEventListener('input', syncManualTotal);
   document.getElementById('bk-total').addEventListener('input', function () {
     this.value = fmtNumberDot(parseMoneyInput(this.value));
+    updateHoldRemain();
   });
+  document.getElementById('bk-hold').addEventListener('input', function () {
+    this.value = fmtNumberDot(parseMoneyInput(this.value));
+    updateHoldRemain();
+  });
+  document.getElementById('bk-sec-type').addEventListener('change', function () {
+    toggleSecurityFields();
+    const box = document.getElementById(this.value === 'cash' ? 'bk-cash-deposit' : 'bk-sec-item');
+    if (this.value) box.focus();
+  });
+  document.getElementById('btn-edit-receipt').addEventListener('click', function () { if (state.editingRental) showReceiptModal(state.editingRental); });
   document.getElementById('bk-cash-deposit').addEventListener('input', function () {
     this.value = fmtNumberDot(parseMoneyInput(this.value));
   });
   document.getElementById('btn-submit-booking').addEventListener('click', submitBooking);
 
   document.getElementById('btn-copy-receipt').addEventListener('click', function () {
-    state.lastReceiptText = 'LENS FUJI — XÁC NHẬN GIỮ LỊCH\nVui lòng mang theo CCCD khi nhận thiết bị.\nCảm ơn bạn!';
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(state.lastReceiptText).then(function () {
-        showToast('📋 Đã copy biên nhận!');
-      });
-    }
+    const text = state.lastReceiptText;
+    const done = function () { showToast('📋 Đã copy biên nhận!'); };
+    const fallback = function () {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      if (ok) done(); else showToast('Không copy được, bạn chụp màn hình giúp nhé.', true);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
   });
 
   document.querySelectorAll('.rpt-month-btn').forEach(function (b) {
@@ -1353,22 +2014,24 @@ function bindEvents() {
     const amount = parseMoneyInput(document.getElementById('extra-amount-input').value);
     if (!name || amount <= 0) return showToast('Nhập tên dịch vụ và số tiền > 0.', true);
     if (!state.extrasByMonth[state.reportMonth]) state.extrasByMonth[state.reportMonth] = [];
-    state.extrasByMonth[state.reportMonth].push({ name: name, amount: amount });
+    state.extrasByMonth[state.reportMonth].push({ name: name, amount: amount, _local: true });
     lsSet(STORAGE_EXTRAS, state.extrasByMonth);
     document.getElementById('extra-name-input').value = '';
     document.getElementById('extra-amount-input').value = '';
     renderReport();
+    autoPush();
   });
   document.getElementById('btn-add-cost').addEventListener('click', function () {
     const name = document.getElementById('cost-name-input').value.trim();
     const amount = parseMoneyInput(document.getElementById('cost-amount-input').value);
     if (!name || amount <= 0) return showToast('Nhập nội dung chi và số tiền > 0.', true);
     if (!state.costsByMonth[state.reportMonth]) state.costsByMonth[state.reportMonth] = [];
-    state.costsByMonth[state.reportMonth].push({ name: name, amount: amount });
+    state.costsByMonth[state.reportMonth].push({ name: name, amount: amount, _local: true });
     lsSet(STORAGE_COSTS, state.costsByMonth);
     document.getElementById('cost-name-input').value = '';
     document.getElementById('cost-amount-input').value = '';
     renderReport();
+    autoPush();
   });
   document.getElementById('chart-mode-rev').addEventListener('click', function () {
     state.chartMode = 'rev';
@@ -1400,7 +2063,8 @@ function bindEvents() {
     document.getElementById('qc-start-time').value = '09:00';
     document.getElementById('qc-end-date').value = toDateStr(tmr);
     document.getElementById('qc-end-time').value = '18:00';
-    renderQuickCheck();
+    state.matrixYear = now.getFullYear(); state.matrixMonth = now.getMonth() + 1;
+    renderAll();
   });
   document.getElementById('ops-date-input').addEventListener('change', renderDailyOps);
 }
