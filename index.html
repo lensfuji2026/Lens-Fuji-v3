@@ -428,7 +428,8 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[10px] font-semibold text-brand-muted mb-1">Tên khách / TK <span id="bk-ctv-note" class="hidden text-brand-accent">· giá CTV 85%</span></label>
-            <input type="text" id="bk-customer-name" placeholder="VD: Minh Anh / @minhanh" class="w-full h-9 px-2.5 rounded-lg border border-brand-border text-xs font-semibold" />
+            <input type="text" id="bk-customer-name" autocomplete="off" placeholder="VD: Minh Anh / @minhanh" class="w-full h-9 px-2.5 rounded-lg border border-brand-border text-xs font-semibold" />
+            <div id="bk-customer-suggest" class="hidden mt-1.5 p-2 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1"></div>
           </div>
           <div>
             <label class="block text-[10px] font-semibold text-brand-muted mb-1">Số điện thoại</label>
@@ -483,7 +484,7 @@
         </div>
 
         <div class="bg-blue-50/60 p-3 rounded-xl border border-blue-200 space-y-1.5">
-          <label for="bk-hold" class="block text-[11px] font-bold text-blue-900">📅 Cọc giữ lịch <span class="font-semibold">(trừ vào thành tiền)</span></label>
+          <label for="bk-hold" class="block text-[11px] font-bold text-blue-900">📅 Cọc giữ lịch <span class="font-semibold">(thành tiền vẫn giữ nguyên)</span></label>
           <input type="text" inputmode="numeric" id="bk-hold" value="0" class="w-full h-9 px-2.5 rounded-lg border border-blue-300 bg-white text-xs font-extrabold text-blue-900 tabular-nums" />
           <p id="bk-hold-remain" class="text-[11px] font-semibold text-blue-900 tabular-nums"></p>
         </div>
@@ -1443,6 +1444,73 @@ function usesListPrice(r) {
   const near = function (a, b) { return Math.abs(a - (Number(b) || 0)) < 1; };
   return near(estimateDevicePrice(r.body, days), r.bodyPrice) && near(estimateDevicePrice(r.lens, days), r.lensPrice);
 }
+// ===== GỢI Ý KHÁCH CŨ =====
+// Bỏ dấu để gõ "nhat linh" vẫn ra "Nhật Linh"
+function foldText(v) {
+  return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+// Gộp đơn cũ thành danh sách khách. Trùng tên khác SĐT thì tách thành từng người.
+function pastCustomers() {
+  const byName = new Map();
+  state.rentals.forEach(function (r) {
+    const name = String(r.customerName || '').trim();
+    if (!name || r._sample || r === state.editingRental) return;
+    const digits = String(r.customerPhone || '').replace(/\D/g, '');
+    const phone = digits.length >= 9 && digits.length <= 11 ? String(r.customerPhone).trim() : '';
+    const k = foldText(name);
+    if (!byName.has(k)) byName.set(k, new Map());
+    const people = byName.get(k), id = phone ? digits.replace(/^0+/, '') : '';
+    const p = people.get(id) || { name: name, phone: phone, count: 0, last: '' };
+    p.count++;
+    if ((r.startDate || '') >= p.last) { p.last = r.startDate || ''; p.name = name; }
+    people.set(id, p);
+  });
+  const out = [];
+  byName.forEach(function (people) {
+    // Chỉ có 1 SĐT thì các đơn quên ghi SĐT cũng tính cho người đó
+    if (people.size === 2 && people.has('')) {
+      const blank = people.get('');
+      people.delete('');
+      const p = people.values().next().value;
+      p.count += blank.count;
+      if (blank.last > p.last) p.last = blank.last;
+    }
+    people.forEach(function (p) { out.push(p); });
+  });
+  return out;
+}
+function findCustomers(nameInput, phoneInput, byPhone) {
+  const q = foldText(nameInput), d = String(phoneInput || '').replace(/\D/g, '').replace(/^0+/, '');
+  if (byPhone ? d.length < 4 : q.length < 2) return [];
+  return pastCustomers().map(function (p) {
+    const name = foldText(p.name), phone = p.phone.replace(/\D/g, '').replace(/^0+/, '');
+    p.score = byPhone ? (phone.indexOf(d) === 0 ? 3 : phone.includes(d) ? 1 : 0)
+      : name === q ? 4 : name.indexOf(q) === 0 ? 3 : name.includes(' ' + q) ? 2 : name.includes(q) ? 1 : 0;
+    p.filled = name === q && (!p.phone || phone === d); // đã điền đúng người này rồi
+    return p;
+  }).filter(function (p) { return p.score && !p.filled; })
+    .sort(function (a, b) { return b.score - a.score || (b.last > a.last ? 1 : -1); }).slice(0, 4);
+}
+function hideCustomerSuggest() {
+  const box = document.getElementById('bk-customer-suggest');
+  box.classList.add('hidden');
+  box.innerHTML = '';
+}
+function renderCustomerSuggest(byPhone) {
+  if (state.skipSuggest) return;
+  const list = findCustomers(document.getElementById('bk-customer-name').value, document.getElementById('bk-customer-phone').value, byPhone);
+  if (!list.length) return hideCustomerSuggest();
+  const box = document.getElementById('bk-customer-suggest');
+  box.innerHTML = '<div class="flex items-center justify-between gap-2 text-[11px] font-bold text-emerald-900"><span>Có phải khách này không?</span>' +
+    '<button type="button" data-cust-new="1" class="px-1.5 py-1 underline font-semibold">Khách mới</button></div>' +
+    list.map(function (p) {
+      return '<button type="button" data-cust-name="' + esc(p.name) + '" data-cust-phone="' + esc(p.phone) + '" class="w-full text-left px-2.5 py-2 rounded-lg bg-white border border-emerald-200 hover:bg-emerald-100/60">' +
+        '<span class="block text-xs font-bold">' + esc(p.name) + (p.phone ? ' · <span class="tabular-nums">' + esc(p.phone) + '</span>' : '') + '</span>' +
+        '<span class="block text-[11px] text-brand-muted tabular-nums">' + p.count + ' đơn · gần nhất ' + esc(fmtDateVN(p.last)) + (p.phone ? '' : ' · chưa có SĐT') + '</span></button>';
+    }).join('');
+  box.classList.remove('hidden');
+}
+
 function pickOption(id, wanted) {
   const sel = document.getElementById(id);
   sel.value = wanted;
@@ -1451,6 +1519,8 @@ function pickOption(id, wanted) {
 
 function openBookingModal(prefill) {
   populateBookingDropdowns();
+  hideCustomerSuggest();
+  state.skipSuggest = false;
   const p = prefill || {};
   state.editingRental = p._editRental || null;
   const banner = document.getElementById('bk-edit-banner');
@@ -1955,11 +2025,27 @@ function bindEvents() {
     document.getElementById(id).addEventListener('change', recalcBookingModal);
   });
   document.getElementById('bk-discount').addEventListener('input', syncManualTotal);
-  let wasCtv = false;
-  document.getElementById('bk-customer-name').addEventListener('focus', function () { wasCtv = isCtv(this.value); });
-  document.getElementById('bk-customer-name').addEventListener('input', function () {
-    if (isCtv(this.value) !== wasCtv) { wasCtv = !wasCtv; syncManualTotal(); }
+  document.getElementById('bk-customer-name').addEventListener('input', function () { renderCustomerSuggest(false); });
+  document.getElementById('bk-customer-phone').addEventListener('input', function () { renderCustomerSuggest(true); });
+  document.getElementById('bk-customer-suggest').addEventListener('click', function (ev) {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-cust-new')) {
+      state.skipSuggest = true; // khách mới: không hỏi lại trong đơn này
+    } else {
+      document.getElementById('bk-customer-name').value = b.getAttribute('data-cust-name');
+      const phone = b.getAttribute('data-cust-phone');
+      if (phone) document.getElementById('bk-customer-phone').value = phone;
+      checkCtv(); // khách CTV thì tính lại giá 85%
+    }
+    hideCustomerSuggest();
   });
+  const checkCtv = function () {
+    const now = isCtv(document.getElementById('bk-customer-name').value);
+    const shown = !document.getElementById('bk-ctv-note').classList.contains('hidden');
+    if (now !== shown) syncManualTotal();
+  };
+  document.getElementById('bk-customer-name').addEventListener('input', checkCtv);
   document.getElementById('bk-price-body').addEventListener('input', syncManualTotal);
   document.getElementById('bk-price-lens').addEventListener('input', syncManualTotal);
   document.getElementById('bk-total').addEventListener('input', function () {
