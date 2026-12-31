@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lens Fuji — Quản lý lịch thuê & check máy</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#F7F5F0',
+              card: '#FFFFFF',
+              border: '#E7E1D6',
+              ink: '#26231F',
+              muted: '#7B746A',
+              accent: '#B85D19',
+              ok: '#15803D',
+              okSoft: '#DCFCE7',
+              warn: '#B45309',
+              warnSoft: '#FEF3C7',
+              bad: '#B91C1C',
+              badSoft: '#FEE2E2'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { background-color: #F7F5F0; color: #26231F; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding-bottom: env(safe-area-inset-bottom); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .matrix-sticky-col { position: sticky; left: 0; z-index: 15; background: #FFFFFF; box-shadow: 2px 0 6px -2px rgba(38, 35, 31, 0.08); }
+    .matrix-sticky-head { position: sticky; left: 0; z-index: 25; background: #FAF8F4; box-shadow: 2px 0 6px -2px rgba(38, 35, 31, 0.08); }
+    @media (max-width: 640px) { input, select, textarea { font-size: 16px !important; } }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <header class="sticky top-0 z-30 bg-[#F7F5F0]/95 backdrop-blur-md border-b border-brand-border">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-[#1D0B07] text-[#D9945E] flex flex-col items-center justify-center shadow-sm shrink-0 border border-[#D9945E]/30 leading-none select-none overflow-hidden">
+          <span class="text-[8.5px] italic font-serif -mb-0.5 tracking-tight">lens</span>
+          <span class="text-[8.5px] font-black font-serif tracking-wider">FUJI</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-sm sm:text-base tracking-tight truncate">Lens Fuji</h1>
+            <span id="sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 whitespace-nowrap">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Offline mẫu
+            </span>
+          </div>
+          <p class="text-[11px] text-brand-muted truncate hidden sm:block">Quản lý lịch thuê & check máy trống — TP.HCM</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-open-settings" type="button" class="h-9 px-2.5 sm:px-3 rounded-xl border border-brand-border bg-white hover:bg-stone-50 text-xs font-semibold flex items-center gap-1.5 shadow-sm"><span>⚙️</span> <span class="hidden sm:inline">Kết nối Sheet</span></button>
+        <button id="btn-quick-sync" type="button" title="Đồng bộ ngay" class="h-9 w-9 rounded-xl border border-brand-border bg-white hover:bg-stone-50 flex items-center justify-center shadow-sm"><span id="quick-sync-icon">🔄</span></button>
+        <button id="btn-open-edit-search" type="button" title="Tìm & Sửa đơn" class="h-9 px-2.5 sm:px-3 rounded-xl border border-brand-border bg-white hover:bg-stone-50 text-xs font-bold flex items-center gap-1 shadow-sm"><span>✏️</span> <span class="hidden sm:inline">Sửa đơn</span></button>
+        <button id="btn-open-booking" type="button" class="h-9 px-3 rounded-xl bg-brand-accent hover:bg-[#9E4E14] text-white text-xs font-bold shadow-sm flex items-center gap-1"><span>+</span> <span>Lên đơn</span></button>
+      </div>
+    </div>
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 pb-2 flex items-center gap-2">
+      <button type="button" id="tab-calendar" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brand-accent text-white shadow-sm">📅 Lịch & Check</button>
+      <button type="button" id="tab-report" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-brand-border text-brand-muted hover:text-brand-ink">📊 Report & P&L</button>
+    </div>
+  </header>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-2xl bg-brand-ink text-white text-xs font-semibold shadow-xl max-w-[92vw] text-center"></div>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 space-y-4">
+    <section id="view-calendar" class="space-y-4">
+      <div id="deposit-reminder-banner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 shadow-sm space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">💵</span>
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-amber-950">Nhắc nhở hoàn cọc tiền mặt hôm nay</h3>
+              <p id="deposit-reminder-sub" class="text-[11px] text-amber-800"></p>
+            </div>
+          </div>
+          <span id="deposit-reminder-total" class="px-2.5 py-1 rounded-full bg-amber-200 text-amber-950 text-xs font-extrabold tabular-nums shrink-0">0đ</span>
+        </div>
+        <div id="deposit-reminder-list" class="space-y-1.5"></div>
+      </div>
+
+      <div class="bg-brand-card border border-brand-border rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-sm">📌 Vận hành trong ngày</h3>
+            <p id="ops-date-label" class="text-[11px] text-brand-muted">Chọn ngày để check đơn đi, đơn về & cọc cần hoàn</p>
+          </div>
+          <input type="date" id="ops-date-input" class="h-9 px-2.5 rounded-xl border border-brand-border bg-white text-xs font-semibold tabular-nums" />
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" id="ops-depart-card" class="text-left p-3 rounded-xl bg-blue-50/70 border border-blue-200 hover:bg-blue-100/70 transition cursor-pointer">
+            <div class="text-[10px] font-semibold text-blue-800">Đơn đi</div>
+            <div id="ops-depart-count" class="text-sm sm:text-base font-extrabold text-blue-700 mt-0.5 tabular-nums">0 đơn</div>
+          </button>
+          <button type="button" id="ops-return-card" class="text-left p-3 rounded-xl bg-amber-50/70 border border-amber-200 hover:bg-amber-100/70 transition cursor-pointer">
+            <div class="text-[10px] font-semibold text-amber-800">Đơn về</div>
+            <div class="flex items-center flex-wrap gap-1.5 mt-0.5">
+              <div id="ops-return-count" class="text-sm sm:text-base font-extrabold text-amber-700 tabular-nums">0 đơn</div>
+              <span id="ops-overdue-badge" class="hidden px-1.5 py-0.5 rounded-md bg-red-100 border border-red-200 text-red-700 text-[10px] font-extrabold leading-none tabular-nums">0 trễ</span>
+            </div>
+          </button>
+          <button type="button" id="ops-refund-card" class="text-left p-3 rounded-xl bg-stone-50 border border-brand-border transition hover:bg-orange-50/70">
+            <div class="text-[10px] font-semibold text-brand-muted">Cọc cần hoàn</div>
+            <div id="ops-refund-value" class="text-[11px] sm:text-sm font-extrabold text-brand-muted mt-0.5 leading-tight tabular-nums">Không có cọc cần hoàn</div>
+          </button>
+        </div>
+        <div id="ops-orders-box" class="hidden p-3 rounded-xl bg-stone-50 border border-brand-border space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-bold text-brand-ink">
+            <span id="ops-orders-box-title">Chi tiết đơn</span>
+            <button type="button" id="ops-orders-box-close" class="text-brand-muted hover:text-brand-ink font-bold text-sm leading-none">×</button>
+          </div>
+          <div id="ops-orders-box-list" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
+        </div>
+        <div id="ops-cash-deposit-box" class="hidden p-3 rounded-xl bg-orange-50/70 border border-orange-200 space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-bold text-orange-950">
+            <span>💵 Chi tiết cọc tiền mặt cần hoàn</span>
+            <span id="ops-cash-deposit-sum" class="tabular-nums">0đ</span>
+          </div>
+          <div id="ops-cash-deposit-list" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <div class="bg-brand-card border border-brand-border rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-brand-accent"></span>Quick Check 3 Giây</h2>
+            <p class="text-[11px] sm:text-xs text-brand-muted">Chọn ngày giờ khách hỏi — chạm máy <b class="text-brand-ok">TRỐNG</b> để lên đơn ngay, chạm máy <b class="text-brand-bad">KÍN</b> để xem đơn đang giữ.</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-test-tet" type="button" class="px-2.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-[11px] font-bold text-amber-900">🧧 Thử check Tết</button>
+            <button id="btn-reset-today" type="button" class="px-2.5 py-1.5 rounded-xl border border-brand-border bg-white hover:bg-stone-50 text-[11px] font-semibold text-brand-muted">Hôm nay</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Ngày nhận</label>
+            <input type="date" id="qc-start-date" class="w-full h-10 px-2.5 rounded-xl border border-brand-border bg-white text-xs font-semibold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Giờ lấy</label>
+            <input type="time" id="qc-start-time" value="09:00" class="w-full h-10 px-2.5 rounded-xl border border-brand-border bg-white text-xs font-semibold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Ngày trả</label>
+            <input type="date" id="qc-end-date" class="w-full h-10 px-2.5 rounded-xl border border-brand-border bg-white text-xs font-semibold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Giờ trả</label>
+            <input type="time" id="qc-end-time" value="18:00" class="w-full h-10 px-2.5 rounded-xl border border-brand-border bg-white text-xs font-semibold tabular-nums" />
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <input type="text" id="qc-search" placeholder="Tìm nhanh thiết bị (VD: X-S20, R50, Pocket...)" class="flex-1 h-9 px-3 rounded-xl border border-brand-border bg-stone-50 text-xs" />
+          <div class="flex items-center flex-wrap gap-1.5">
+            <span id="qc-duration-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 tabular-nums">—</span>
+            <span id="qc-free-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-okSoft text-brand-ok tabular-nums">0 trống</span>
+            <span id="qc-busy-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-badSoft text-brand-bad tabular-nums">0 kín</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-qc-filter="all" class="qc-filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-brand-ink text-white shrink-0">Tất cả</button>
+          <button type="button" data-qc-filter="body" class="qc-filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-brand-muted shrink-0">Body & Mic</button>
+          <button type="button" data-qc-filter="lens" class="qc-filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-brand-muted shrink-0">Lens & Kit</button>
+          <button type="button" data-qc-filter="free" class="qc-filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-brand-muted shrink-0">Chỉ trống</button>
+        </div>
+        <div id="qc-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 pt-1"></div>
+      </div>
+
+      <div class="bg-brand-card border border-brand-border rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button id="btn-prev-month" type="button" class="w-8 h-8 rounded-xl border border-brand-border bg-white hover:bg-stone-50 font-bold text-sm">‹</button>
+            <h3 id="matrix-month-label" class="font-bold text-sm sm:text-base min-w-[125px] text-center tabular-nums">Tháng 12 / 2026</h3>
+            <button id="btn-next-month" type="button" class="w-8 h-8 rounded-xl border border-brand-border bg-white hover:bg-stone-50 font-bold text-sm">›</button>
+          </div>
+          <div class="flex items-center flex-wrap gap-1.5">
+            <button type="button" data-jump-month="2026-12" class="px-2.5 py-1 rounded-lg border border-brand-border bg-white text-[11px] font-semibold">T12/2026</button>
+            <button type="button" data-jump-month="2027-01" class="px-2.5 py-1 rounded-lg border border-brand-border bg-white text-[11px] font-semibold">T01/2027</button>
+            <button type="button" data-jump-month="2027-02" class="px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 text-red-700 text-[11px] font-bold">🧧 Tết 2027</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <select id="matrix-filter-group" class="h-8 px-2.5 rounded-lg border border-brand-border bg-white text-[11px] font-semibold">
+              <option value="all">Tất cả thiết bị</option>
+              <option value="body">Chỉ Body & Mic</option>
+              <option value="lens">Chỉ Lens & Kit</option>
+            </select>
+            <div class="inline-flex rounded-lg border border-brand-border bg-stone-50 p-0.5 text-[11px] font-bold">
+              <button type="button" id="toggle-fmt-short" class="px-2 py-0.5 rounded-md bg-white shadow-sm text-brand-ink">18:00</button>
+              <button type="button" id="toggle-fmt-prefix" class="px-2 py-0.5 rounded-md text-brand-muted">Về 18:00</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-[10px] font-semibold">
+            <span class="px-2 py-0.5 rounded bg-brand-okSoft text-brand-ok">Trống</span>
+            <span class="px-2 py-0.5 rounded bg-brand-warnSoft text-brand-warn">Giờ về</span>
+            <span class="px-2 py-0.5 rounded bg-brand-badSoft text-brand-bad">FULL</span>
+          </div>
+        </div>
+        <div class="overflow-x-auto border border-brand-border rounded-xl">
+          <table class="w-full border-collapse text-[11px]">
+            <thead id="matrix-thead"></thead>
+            <tbody id="matrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-report" class="hidden space-y-4">
+      <div class="bg-brand-card border border-brand-border rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">📊 Báo cáo Doanh thu & P&L</h2>
+            <p class="text-[11px] text-brand-muted">Tự tổng hợp từ dữ liệu lịch thuê, Extra và Chi phí P&L.</p>
+          </div>
+          <input type="month" id="report-month-input" class="h-9 px-2.5 rounded-xl border border-brand-border bg-white text-xs font-semibold" />
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-rpt-month="2026-11" class="rpt-month-btn px-3 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-brand-muted shrink-0">T11/2026</button>
+          <button type="button" data-rpt-month="2026-12" class="rpt-month-btn px-3 py-1 rounded-full text-[11px] font-bold bg-brand-ink text-white shrink-0">T12/2026</button>
+          <button type="button" data-rpt-month="2027-01" class="rpt-month-btn px-3 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-brand-muted shrink-0">T01/2027</button>
+          <button type="button" data-rpt-month="2027-02" class="rpt-month-btn px-3 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-brand-muted shrink-0">🧧 T02/2027</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        <div class="bg-brand-card border border-brand-border rounded-2xl p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold text-brand-muted">Tổng doanh thu</div>
+          <div id="kpi-total-rev" class="text-lg sm:text-xl font-extrabold text-brand-ink mt-1 tabular-nums">0đ</div>
+          <div id="kpi-rev-breakdown" class="text-[10px] text-brand-muted mt-1 leading-relaxed">Thuê: 0đ · Extra: 0đ</div>
+        </div>
+        <div class="bg-brand-card border border-brand-border rounded-2xl p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold text-brand-muted">Tổng số đơn</div>
+          <div id="kpi-total-orders" class="text-lg sm:text-xl font-extrabold text-brand-ink mt-1 tabular-nums">0</div>
+          <div id="kpi-orders-breakdown" class="text-[10px] text-brand-muted mt-1">Ngày: 0 · Giờ: 0</div>
+        </div>
+        <div class="bg-brand-card border border-brand-border rounded-2xl p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold text-brand-muted">Tổng chi phí</div>
+          <div id="kpi-total-cost" class="text-lg sm:text-xl font-extrabold text-brand-bad mt-1 tabular-nums">0đ</div>
+          <div id="kpi-cost-count" class="text-[10px] text-brand-muted mt-1">0 khoản chi</div>
+        </div>
+        <div class="bg-brand-card border border-brand-border rounded-2xl p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold text-brand-muted">Lợi nhuận ròng</div>
+          <div id="kpi-net-profit" class="text-lg sm:text-xl font-extrabold text-brand-ok mt-1 tabular-nums">0đ</div>
+          <div id="kpi-margin" class="text-[10px] text-brand-muted mt-1">Biên: 0%</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        <div class="bg-brand-card border border-brand-border rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm">➕ Doanh thu Extra</h3>
+              <p class="text-[10px] text-brand-muted">Khôi phục thẻ, Pin, Film...</p>
+            </div>
+            <span id="extra-total-badge" class="px-2.5 py-1 rounded-full bg-brand-okSoft text-brand-ok text-xs font-extrabold tabular-nums">0đ</span>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="extra-name-input" placeholder="Tên dịch vụ..." class="flex-1 min-w-0 h-9 px-2.5 rounded-xl border border-brand-border bg-stone-50 text-xs" />
+            <input type="text" inputmode="numeric" id="extra-amount-input" placeholder="Số tiền" class="w-28 h-9 px-2.5 rounded-xl border border-brand-border bg-stone-50 text-xs font-semibold tabular-nums" />
+            <button type="button" id="btn-add-extra" class="h-9 px-3 rounded-xl bg-brand-ok text-white text-xs font-bold shrink-0">Thêm</button>
+          </div>
+          <div id="extra-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+        </div>
+
+        <div class="bg-brand-card border border-brand-border rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm">➖ Chi phí P&L</h3>
+              <p class="text-[10px] text-brand-muted">Mua đồ, Thuê ngoài, Ship...</p>
+            </div>
+            <span id="cost-total-badge" class="px-2.5 py-1 rounded-full bg-brand-badSoft text-brand-bad text-xs font-extrabold tabular-nums">0đ</span>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="cost-name-input" placeholder="Nội dung chi..." class="flex-1 min-w-0 h-9 px-2.5 rounded-xl border border-brand-border bg-stone-50 text-xs" />
+            <input type="text" inputmode="numeric" id="cost-amount-input" placeholder="Số tiền" class="w-28 h-9 px-2.5 rounded-xl border border-brand-border bg-stone-50 text-xs font-semibold tabular-nums" />
+            <button type="button" id="btn-add-cost" class="h-9 px-3 rounded-xl bg-brand-bad text-white text-xs font-bold shrink-0">Thêm</button>
+          </div>
+          <div id="cost-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <div class="bg-brand-card border border-brand-border rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-bold text-sm">🏆 Top 8 Thiết bị hiệu suất cao</h3>
+          <div class="inline-flex rounded-lg border border-brand-border bg-stone-50 p-0.5 text-[11px] font-bold">
+            <button type="button" id="chart-mode-rev" class="px-2.5 py-0.5 rounded-md bg-white shadow-sm text-brand-ink">Doanh thu</button>
+            <button type="button" id="chart-mode-count" class="px-2.5 py-0.5 rounded-md text-brand-muted">Lượt thuê</button>
+          </div>
+        </div>
+        <div id="report-chart" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-brand-card border border-brand-border rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-sm">📋 Chi tiết theo thiết bị</h3>
+          <div class="flex items-center gap-2">
+            <input type="text" id="rpt-search" placeholder="Tìm thiết bị..." class="h-8 w-36 sm:w-44 px-2.5 rounded-lg border border-brand-border bg-stone-50 text-[11px]" />
+            <select id="rpt-sort" class="h-8 px-2.5 rounded-lg border border-brand-border bg-white text-[11px] font-semibold">
+              <option value="rev">Theo doanh thu</option>
+              <option value="count">Theo lượt thuê</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto border border-brand-border rounded-xl">
+          <table class="w-full border-collapse text-xs">
+            <thead class="bg-[#FAF8F4] text-brand-muted text-[11px]">
+              <tr>
+                <th class="py-2 px-3 text-left font-bold">Thiết bị</th>
+                <th class="py-2 px-2 text-center font-bold">Lượt</th>
+                <th class="py-2 px-2 text-center font-bold">Ngày</th>
+                <th class="py-2 px-3 text-right font-bold">Doanh thu</th>
+                <th class="py-2 px-3 text-right font-bold">Tỷ trọng</th>
+              </tr>
+            </thead>
+            <tbody id="rpt-table-body" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODALS -->
+  <div id="modal-settings" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-brand-border overflow-hidden">
+      <div class="px-4 py-3 border-b border-brand-border flex items-center justify-between">
+        <h3 class="font-bold text-sm">⚙️ Kết nối Google Sheet</h3>
+        <button type="button" data-close-modal="modal-settings" class="w-8 h-8 rounded-lg hover:bg-stone-100 font-bold text-lg text-brand-muted">×</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="settings-status" class="p-2.5 rounded-xl bg-stone-50 border border-brand-border text-xs text-brand-muted">Chưa kết nối API. Dùng dữ liệu mẫu offline.</div>
+        <div>
+          <label class="block text-[11px] font-bold text-brand-muted mb-1">URL Ứng dụng web (`/exec`)</label>
+          <input type="url" id="cfg-exec-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full h-10 px-3 rounded-xl border border-brand-border text-xs" />
+          <p class="text-[10px] text-brand-muted mt-1">Lưu riêng trên máy này — không cần nhập lại mỗi lần.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-brand-muted mb-1">SECRET_KEY</label>
+            <input type="text" id="cfg-secret-key" placeholder="03011207" class="w-full h-10 px-3 rounded-xl border border-brand-border text-xs font-semibold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-brand-muted mb-1">Tháng BC</label>
+            <select id="cfg-month" class="w-full h-10 px-2.5 rounded-xl border border-brand-border bg-white text-xs font-semibold">
+              <option value="T10">T10</option>
+              <option value="T11">T11</option>
+              <option value="T12" selected>T12</option>
+              <option value="T01">T01</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="btn-save-cfg" class="h-10 px-4 rounded-xl border border-brand-border bg-white hover:bg-stone-50 text-xs font-bold">Lưu cấu hình</button>
+          <button type="button" id="btn-sync-now" class="h-10 px-4 rounded-xl bg-brand-accent hover:bg-[#9E4E14] text-white text-xs font-bold shadow-sm">🔄 Đồng bộ ngay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-booking" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-brand-border overflow-hidden my-auto">
+      <div class="px-4 py-3 border-b border-brand-border flex items-center justify-between">
+        <h3 class="font-bold text-sm">Lên đơn thuê mới</h3>
+        <button type="button" data-close-modal="modal-booking" class="w-8 h-8 rounded-lg hover:bg-stone-100 font-bold text-lg text-brand-muted">×</button>
+      </div>
+      <div class="p-4 space-y-3 max-h-[82vh] overflow-y-auto">
+        <div id="bk-conflict-warn" class="hidden p-2.5 rounded-xl bg-brand-badSoft border border-red-200 text-xs font-semibold text-brand-bad"></div>
+        <div id="bk-edit-banner" class="hidden p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-blue-900 flex items-center justify-between gap-2">
+          <span id="bk-edit-banner-text">Đang chỉnh sửa đơn</span>
+          <button type="button" id="btn-cancel-edit-mode" class="text-[11px] underline text-blue-700">Hủy sửa</button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Ngày nhận</label>
+            <input type="date" id="bk-start-date" class="w-full h-9 px-2 rounded-lg border border-brand-border text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Giờ lấy</label>
+            <input type="time" id="bk-start-time" value="09:00" class="w-full h-9 px-2 rounded-lg border border-brand-border text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Ngày trả</label>
+            <input type="date" id="bk-end-date" class="w-full h-9 px-2 rounded-lg border border-brand-border text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Giờ trả</label>
+            <input type="time" id="bk-end-time" value="18:00" class="w-full h-9 px-2 rounded-lg border border-brand-border text-xs font-semibold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Body / Mic</label>
+            <select id="bk-body" class="w-full h-9 px-2.5 rounded-lg border border-brand-border bg-white text-xs font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Lens / Kit</label>
+            <select id="bk-lens" class="w-full h-9 px-2.5 rounded-lg border border-brand-border bg-white text-xs font-semibold"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Tên khách / TK</label>
+            <input type="text" id="bk-customer-name" placeholder="VD: Minh Anh / @minhanh" class="w-full h-9 px-2.5 rounded-lg border border-brand-border text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Số điện thoại</label>
+            <input type="tel" id="bk-customer-phone" placeholder="VD: 0909 843 091" class="w-full h-9 px-2.5 rounded-lg border border-brand-border text-xs font-semibold tabular-nums" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Trạng thái</label>
+            <select id="bk-status" class="w-full h-9 px-2 rounded-lg border border-brand-border bg-white text-xs font-semibold">
+              <option value="Đã cọc">Đã cọc</option>
+              <option value="Đã giao">Đã giao</option>
+              <option value="Đã CK full">Đã CK full</option>
+              <option value="Đã chốt">Đã chốt</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Nơi lấy</label>
+            <select id="bk-pickup" class="w-full h-9 px-2 rounded-lg border border-brand-border bg-white text-xs font-semibold">
+              <option value="Tại shop">Tại shop</option>
+              <option value="Ship">Ship</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Nơi trả</label>
+            <select id="bk-return" class="w-full h-9 px-2 rounded-lg border border-brand-border bg-white text-xs font-semibold">
+              <option value="Tại shop">Tại shop</option>
+              <option value="Ship">Ship</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-stone-50 p-3 rounded-xl border border-brand-border">
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Tiền Body</label>
+            <input type="text" inputmode="numeric" id="bk-price-body" value="0" class="w-full h-9 px-2 rounded-lg border border-brand-border bg-white text-xs font-semibold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Tiền Lens</label>
+            <input type="text" inputmode="numeric" id="bk-price-lens" value="0" class="w-full h-9 px-2 rounded-lg border border-brand-border bg-white text-xs font-semibold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-brand-muted mb-1">Chiết khấu %</label>
+            <input type="number" id="bk-discount" min="0" max="100" value="0" class="w-full h-9 px-2 rounded-lg border border-brand-border bg-white text-xs font-semibold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-brand-accent mb-1">Thành tiền</label>
+            <input type="text" inputmode="numeric" id="bk-total" value="0" class="w-full h-9 px-2 rounded-lg border border-orange-300 bg-orange-50/70 text-xs font-extrabold text-brand-accent tabular-nums" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-amber-50/60 p-3 rounded-xl border border-amber-200">
+          <div>
+            <label class="block text-[10px] font-bold text-amber-900 mb-1">💵 Cọc tiền mặt</label>
+            <input type="text" inputmode="numeric" id="bk-cash-deposit" value="0" placeholder="VD: 500.000" class="w-full h-9 px-2.5 rounded-lg border border-amber-300 bg-white text-xs font-extrabold text-amber-900 tabular-nums" />
+          </div>
+          <div class="flex items-end">
+            <p class="text-[10.5px] text-amber-800 leading-snug">Nếu > 0, app sẽ tự lưu ghi chú <b>[CỌC TM: ...]</b> và nhắc nhở hoàn cọc.</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-semibold text-brand-muted mb-1">Ghi chú đơn</label>
+          <input type="text" id="bk-note" placeholder="VD: Giao Q1, tặng thêm pin..." class="w-full h-9 px-2.5 rounded-lg border border-brand-border text-xs" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="modal-booking" class="h-10 px-4 rounded-xl border border-brand-border bg-white text-xs font-bold">Hủy</button>
+          <button type="button" id="btn-submit-booking" class="h-10 px-4 rounded-xl bg-brand-accent hover:bg-[#9E4E14] text-white text-xs font-bold shadow-sm">Lưu & Đẩy Sheet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-edit-search" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-brand-border overflow-hidden max-h-[85vh] flex flex-col">
+      <div class="px-4 py-3 border-b border-brand-border flex items-center justify-between">
+        <h3 class="font-bold text-sm">✏️ Tìm & Chỉnh sửa đơn</h3>
+        <button type="button" data-close-modal="modal-edit-search" class="w-8 h-8 rounded-lg hover:bg-stone-100 font-bold text-lg text-brand-muted">×</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto">
+        <input type="text" id="edit-search-input" placeholder="Nhập tên khách hoặc SĐT..." class="w-full h-10 px-3 rounded-xl border border-brand-border bg-stone-50 text-xs font-semibold" />
+        <div id="edit-search-results" class="space-y-2 max-h-[55vh] overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-receipt" class="fixed inset-0 z-[60] hidden bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#FAF8F4] rounded-2xl w-full max-w-sm shadow-2xl border-2 border-brand-accent/30 overflow-hidden">
+      <div class="p-5 space-y-4">
+        <div class="text-center space-y-1 border-b border-dashed border-stone-300 pb-3.5">
+          <div class="w-16 h-16 mx-auto rounded-full bg-[#1D0B07] text-[#D9945E] flex flex-col items-center justify-center shadow-md border-2 border-[#D9945E]/40 leading-none select-none overflow-hidden">
+            <span class="text-[15px] italic font-serif -mb-1 tracking-tight">lens</span>
+            <span class="text-[14px] font-black font-serif tracking-widest">FUJI</span>
+          </div>
+          <h3 class="font-black text-base tracking-wide text-brand-ink pt-1">LENS FUJI</h3>
+          <p class="text-[11px] font-bold uppercase tracking-widest text-brand-accent">Biên nhận xác nhận giữ lịch</p>
+        </div>
+        <div id="receipt-body" class="space-y-2 text-xs"></div>
+        <div class="pt-2 border-t border-dashed border-stone-300 text-center">
+          <p class="text-[10px] text-brand-muted">Cảm ơn bạn đã tin tưởng Lens Fuji ❤️<br/>Vui lòng mang theo CCCD khi nhận thiết bị.</p>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" id="btn-copy-receipt" class="flex-1 h-10 rounded-xl bg-brand-ink text-white text-xs font-bold">📋 Copy gửi khách</button>
+          <button type="button" data-close-modal="modal-receipt" class="h-10 px-4 rounded-xl border border-brand-border bg-white text-xs font-bold">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(function () {
+'use strict';
+
+const STORAGE_CFG = 'lensFujiSyncConfig';
+const STORAGE_DATA = 'lensFujiSnapshot';
+const STORAGE_EXTRAS = 'lensFujiExtrasByMonth';
+const STORAGE_COSTS = 'lensFujiCostsByMonth';
+const STORAGE_REFUNDED = 'lensFujiRefundedDeposits';
+
+function lsGet(key, fallback) {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+}
+function lsSet(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+
+const DEFAULT_DEVICES = [
+  { name: 'Fuji XA5', group: 'body', h6: 180000, d1: 260000, d2: 490000, d3: 690000 },
+  { name: 'Fuji XT20', group: 'body', h6: 220000, d1: 340000, d2: 640000, d3: 900000 },
+  { name: 'Fuji XS10(ĐỎ)', group: 'body', h6: 250000, d1: 350000, d2: 630000, d3: 900000 },
+  { name: 'Fuji XS10(XANH)', group: 'body', h6: 250000, d1: 350000, d2: 630000, d3: 900000 },
+  { name: 'Fuji XS20', group: 'body', h6: 290000, d1: 420000, d2: 780000, d3: 1100000 },
+  { name: 'CANON R50(1)', group: 'body', h6: 200000, d1: 280000, d2: 520000, d3: 740000 },
+  { name: 'DJI Pocket 3 (1)', group: 'body', h6: 150000, d1: 220000, d2: 400000, d3: 560000 },
+  { name: 'KIT KÈM THEO MÁY', group: 'lens', h6: 0, d1: 0, d2: 0, d3: 0 },
+  { name: 'XF 35F2', group: 'lens', h6: 100000, d1: 150000, d2: 280000, d3: 390000 },
+  { name: 'VILTROX 56F1.4', group: 'lens', h6: 110000, d1: 160000, d2: 300000, d3: 420000 }
+];
+
+const DEFAULT_RENTALS = [
+  { status: 'Đã giao', startDate: '2026-12-27', endDate: '2026-12-29', days: 2, startTime: '09:00', endTime: '17:00', hours: 32, type: 'Ngày', body: 'Fuji XS10(ĐỎ)', lens: 'KIT KÈM THEO MÁY', customerName: 'Minh Anh', customerPhone: '0901234567', pickupPlace: 'Tại shop', returnPlace: 'Tại shop', total: 630000, bodyPrice: 630000, lensPrice: 0, note: 'Đơn mẫu' },
+  { status: 'Đã cọc', startDate: '2026-12-28', endDate: '2026-12-30', days: 2, startTime: '10:00', endTime: '18:00', hours: 32, type: 'Ngày', body: 'CANON R50(1)', lens: 'KIT KÈM THEO MÁY', customerName: 'Khánh Vy', customerPhone: '0912345678', pickupPlace: 'Ship', returnPlace: 'Tại shop', total: 520000, bodyPrice: 520000, lensPrice: 0, note: 'Đơn mẫu' }
+];
+
+const state = {
+  config: lsGet(STORAGE_CFG, { execUrl: '', secretKey: '', month: 'T12' }),
+  rentals: [],
+  prices: [],
+  devices: [],
+  reportMeta: null,
+  updatedAt: null,
+  isLive: false,
+  qcFilter: 'all',
+  matrixYear: 2026,
+  matrixMonth: 12,
+  matrixFilterGroup: 'all',
+  timeFormat: 'short',
+  activeTab: 'calendar',
+  reportMonth: '2026-12',
+  chartMode: 'rev',
+  extrasByMonth: lsGet(STORAGE_EXTRAS, {}),
+  costsByMonth: lsGet(STORAGE_COSTS, {}),
+  refundedDeposits: lsGet(STORAGE_REFUNDED, {}),
+  editingRental: null,
+  editPriceMode: 'keep',
+  lastReceiptText: ''
+};
+
+const savedSnap = lsGet(STORAGE_DATA, null);
+if (savedSnap && Array.isArray(savedSnap.rentals)) {
+  state.rentals = savedSnap.rentals;
+  state.prices = savedSnap.prices || [];
+  state.reportMeta = savedSnap.report || null;
+  state.updatedAt = savedSnap.updatedAt || null;
+  state.isLive = true;
+} else {
+  state.rentals = DEFAULT_RENTALS.slice();
+  state.prices = DEFAULT_DEVICES.slice();
+}
+
+function fmtMoney(n) { return Math.round(Number(n) || 0).toLocaleString('vi-VN') + 'đ'; }
+function fmtNumberDot(n) { return Math.round(Number(n) || 0).toLocaleString('vi-VN'); }
+function parseMoneyInput(val) { const digits = String(val == null ? '' : val).replace(/[^\d]/g, ''); return digits ? parseInt(digits, 10) : 0; }
+function pad2(n) { return String(n).padStart(2, '0'); }
+function toDateStr(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function fmtDateVN(iso) { if (!iso) return ''; const p = String(iso).split('-'); return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : iso; }
+function toMinutes(hhmm) { const m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})/); if (!m) return 0; return parseInt(m[1], 10) * 60 + parseInt(m[2], 10); }
+function parseDT(dateStr, timeStr, defaultTime) { if (!dateStr) return null; const t = timeStr && /^\d{1,2}:\d{2}/.test(timeStr) ? timeStr.slice(0, 5) : (defaultTime || '09:00'); const dt = new Date(dateStr + 'T' + t + ':00'); return isNaN(dt.getTime()) ? null : dt; }
+function isLensName(name) { const s = String(name || '').toLowerCase(); return /kit|lens|viltrox|sigma|tamron|xf\s?\d|xc\s?\d|rf\s?\d|ef\s?\d|fe\s?\d|f1\.|f2\.|f2\b|f4\b|mm\b/.test(s); }
+function showToast(msg, isError) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl text-white text-xs font-semibold shadow-xl max-w-[92vw] text-center ' + (isError ? 'bg-red-700' : 'bg-brand-ink');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(function () { el.classList.add('hidden'); }, 3200);
+}
+function openModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('hidden'); }
+function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }
+
+function calcDays(sDate, sTime, eDate, eTime) {
+  const a = parseDT(sDate, sTime, '09:00');
+  const b = parseDT(eDate, eTime, '18:00');
+  if (!a || !b || b <= a) return { hours: 0, days: 0 };
+  const diffHours = (b.getTime() - a.getTime()) / 3600000;
+  const fullDays = Math.floor(diffHours / 24);
+  const rem = diffHours - fullDays * 24;
+  let days = fullDays;
+  if (rem > 0) { days += rem <= 6.01 ? 0.5 : 1; }
+  return { hours: Math.round(diffHours * 10) / 10, days: Math.max(0.5, days) };
+}
+
+function rebuildDevices() {
+  const map = new Map();
+  (state.prices || []).forEach(function (p) {
+    const name = String(p.name || '').trim();
+    if (!name || /không body/i.test(name)) return;
+    map.set(name, {
+      name: name,
+      group: isLensName(name) ? 'lens' : 'body',
+      h6: Number(p.h6) || 0,
+      d1: Number(p.d1) || 0,
+      d2: Number(p.d2) || 0,
+      d3: Number(p.d3) || 0,
+      d4: Number(p.d4) || 0,
+      d5: Number(p.d5) || 0,
+      d6: Number(p.d6) || 0
+    });
+  });
+  if (!map.has('KIT KÈM THEO MÁY')) {
+    map.set('KIT KÈM THEO MÁY', { name: 'KIT KÈM THEO MÁY', group: 'lens', h6: 0, d1: 0, d2: 0, d3: 0, d4: 0, d5: 0, d6: 0 });
+  }
+  state.devices = Array.from(map.values());
+}
+
+function estimateDevicePrice(deviceName, days) {
+  if (!deviceName || /không/i.test(deviceName) || !days) return 0;
+  const dev = state.devices.find(function (d) { return d.name === deviceName; });
+  if (!dev) return 0;
+  if (days === 0.5) return dev.h6 || Math.round((dev.d1 || 0) * 0.65);
+  if (days === 1) return dev.d1 || 0;
+  if (days === 1.5) return (dev.d1 || 0) + (dev.h6 || Math.round((dev.d1 || 0) * 0.65));
+  if (days === 2) return dev.d2 || (dev.d1 * 2);
+  if (days === 3) return dev.d3 || (dev.d2 ? dev.d2 + dev.d1 : dev.d1 * 3);
+  const whole = Math.floor(days);
+  const rem = days - whole;
+  const base = dev.d1 ? whole * dev.d1 : 0;
+  return base + (rem > 0 ? (dev.h6 || Math.round((dev.d1 || 0) * 0.65)) : 0);
+}
+
+function isCancelled(r) { return /hủy|huỷ|cancel/i.test(String(r.status || '')); }
+function getCashDepositAmount(r) {
+  if (Number(r.cashDeposit) > 0) return Number(r.cashDeposit);
+  const note = String(r.note || '');
+  const m = note.match(/\[?\s*CỌC\s*TM\s*:\s*([\d.,]+)/i);
+  if (m) return parseMoneyInput(m[1]);
+  return 0;
+}
+function getDepositKey(r) {
+  return [r.startDate || '', r.endDate || '', r.customerName || '', r.customerPhone || '', r.body || '', r.lens || '', getCashDepositAmount(r)].join('|');
+}
+
+function updateSyncBadge() {
+  const badge = document.getElementById('sync-badge');
+  if (!badge) return;
+  if (state.isLive) {
+    badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 whitespace-nowrap';
+    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Đã đồng bộ';
+  } else {
+    badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 whitespace-nowrap';
+    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Offline mẫu';
+  }
+}
+
+async function syncFromSheet(showAlertModal) {
+  const url = String(state.config.execUrl || '').trim().replace(/\/u\/\d+\//, '/');
+  const key = String(state.config.secretKey || '').trim();
+  const statusEl = document.getElementById('settings-status');
+
+  if (!url || !key) {
+    if (statusEl) { statusEl.className = 'p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700'; statusEl.textContent = 'Vui lòng nhập đầy đủ URL /exec và SECRET_KEY.'; }
+    if (!showAlertModal) openModal('modal-settings');
+    return;
+  }
+
+  const icon = document.getElementById('quick-sync-icon');
+  if (icon) icon.textContent = '⏳';
+  if (statusEl) { statusEl.className = 'p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800'; statusEl.textContent = 'Đang đồng bộ dữ liệu từ Google Sheet...'; }
+
+  try {
+    const fullUrl = url + (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key);
+    const res = await fetch(fullUrl);
+    const data = await res.json();
+    if (!data || !data.ok) { throw new Error((data && data.error) || 'API trả về lỗi không xác định.'); }
+    state.rentals = Array.isArray(data.rentals) ? data.rentals : [];
+    state.prices = Array.isArray(data.prices) ? data.prices : [];
+    if (data.extras && typeof data.extras === 'object') { state.extrasByMonth = data.extras; lsSet(STORAGE_EXTRAS, state.extrasByMonth); }
+    if (data.costs && typeof data.costs === 'object') { state.costsByMonth = data.costs; lsSet(STORAGE_COSTS, state.costsByMonth); }
+    state.updatedAt = new Date().toISOString();
+    state.isLive = true;
+    lsSet(STORAGE_DATA, { rentals: state.rentals, prices: state.prices, report: state.reportMeta, updatedAt: state.updatedAt });
+    rebuildDevices();
+    renderAll();
+    const hhmm = pad2(new Date().getHours()) + ':' + pad2(new Date().getMinutes());
+    const msg = 'Đồng bộ thành công lúc ' + hhmm + ' (' + state.rentals.length + ' đơn).';
+    if (statusEl) { statusEl.className = 'p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800'; statusEl.textContent = msg; }
+    showToast('✅ ' + msg);
+  } catch (err) {
+    const msg = 'Lỗi đồng bộ: ' + String(err.message || err);
+    if (statusEl) { statusEl.className = 'p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700'; statusEl.textContent = msg; }
+    showToast('❌ ' + msg, true);
+  } finally {
+    if (icon) icon.textContent = '🔄';
+  }
+}
+
+function renderQuickCheck() {
+  const sDate = document.getElementById('qc-start-date').value;
+  const sTime = document.getElementById('qc-start-time').value;
+  const eDate = document.getElementById('qc-end-date').value;
+  const eTime = document.getElementById('qc-end-time').value;
+  const q = String(document.getElementById('qc-search').value || '').trim().toLowerCase();
+  const dur = calcDays(sDate, sTime, eDate, eTime);
+
+  document.getElementById('qc-duration-badge').textContent = dur.days > 0 ? (dur.days + ' ngày') : '—';
+
+  let freeCount = 0, busyCount = 0;
+  const grid = document.getElementById('qc-grid');
+  const cards = [];
+
+  state.devices.forEach(function (dev) {
+    if (dev.name === 'KIT KÈM THEO MÁY') return;
+    if (q && !dev.name.toLowerCase().includes(q)) return;
+    if (state.qcFilter === 'body' && dev.group !== 'body') return;
+    if (state.qcFilter === 'lens' && dev.group !== 'lens') return;
+
+    const conflicts = dur.days > 0 ? state.rentals.filter(function (r) {
+      if (isCancelled(r) || (r.body !== dev.name && r.lens !== dev.name)) return false;
+      const rA = parseDT(r.startDate, r.startTime, '00:00');
+      const rB = parseDT(r.endDate, r.endTime, '23:59');
+      if (!rA || !rB) return false;
+      const reqA = parseDT(sDate, sTime, '09:00');
+      const reqB = parseDT(eDate, eTime, '18:00');
+      return rA < reqB && rB > reqA;
+    }) : [];
+    const isBusy = conflicts.length > 0;
+    if (isBusy) busyCount++; else freeCount++;
+    if (state.qcFilter === 'free' && isBusy) return;
+
+    const est = dur.days > 0 ? estimateDevicePrice(dev.name, dur.days) : dev.d1;
+    cards.push(
+      '<button type="button" data-qc-dev="' + dev.name.replace(/"/g, '&quot;') + '" data-qc-busy="' + (isBusy ? '1' : '0') + '" ' +
+      'class="text-left p-2.5 rounded-xl border transition shadow-sm ' +
+      (isBusy ? 'bg-red-50/70 border-red-200 hover:bg-red-100/70' : 'bg-emerald-50/60 border-emerald-200 hover:bg-emerald-100/60') + '">' +
+      '<div class="flex items-center justify-between gap-1">' +
+      '<span class="font-bold text-xs truncate">' + dev.name + '</span>' +
+      '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold shrink-0 ' +
+      (isBusy ? 'bg-red-200 text-red-800' : 'bg-emerald-200 text-emerald-900') + '">' + (isBusy ? 'KÍN' : 'TRỐNG') + '</span>' +
+      '</div>' +
+      '<div class="text-[10px] mt-1 font-semibold ' + (isBusy ? 'text-red-700' : 'text-brand-muted') + ' tabular-nums">' +
+      (isBusy ? conflicts.length + ' đơn' : fmtMoney(est)) +
+      '</div></button>'
+    );
+  });
+
+  document.getElementById('qc-free-badge').textContent = freeCount + ' trống';
+  document.getElementById('qc-busy-badge').textContent = busyCount + ' kín';
+  grid.innerHTML = cards.length ? cards.join('') : '<div class="col-span-full text-center text-xs text-brand-muted py-4">Không tìm thấy thiết bị phù hợp.</div>';
+
+  grid.querySelectorAll('button[data-qc-dev]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const name = btn.getAttribute('data-qc-dev');
+      const isBusy = btn.getAttribute('data-qc-busy') === '1';
+      if (isBusy) {
+        alert('Thiết bị "' + name + '" đã bị giữ trong khoảng thời gian này.');
+      } else {
+        openBookingModal({ body: isLensName(name) ? 'Không body' : name, lens: isLensName(name) ? name : 'Không lấy lens', startDate: sDate, startTime: sTime, endDate: eDate, endTime: eTime });
+      }
+    });
+  });
+}
+
+function renderMatrix() {
+  const y = state.matrixYear;
+  const m = state.matrixMonth;
+  document.getElementById('matrix-month-label').textContent = 'Tháng ' + pad2(m) + ' / ' + y;
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const dow = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const todayStr = toDateStr(new Date());
+
+  let thead = '<tr><th class="matrix-sticky-head px-2.5 py-2 text-left border-b border-r border-brand-border min-w-[130px] max-w-[160px]">THIẾT BỊ</th>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dt = new Date(y, m - 1, d);
+    const iso = toDateStr(dt);
+    const isWknd = dt.getDay() === 0 || dt.getDay() === 6;
+    const isToday = iso === todayStr;
+    thead += '<th class="px-1 py-1.5 border-b border-r border-brand-border text-center min-w-[44px] ' +
+      (isToday ? 'bg-amber-100 text-amber-900' : (isWknd ? 'bg-stone-100 text-brand-ink' : 'bg-[#FAF8F4] text-brand-muted')) + '">' +
+      '<div class="font-extrabold">' + d + '</div><div class="text-[9px] font-semibold">' + dow[dt.getDay()] + '</div></th>';
+  }
+  thead += '</tr>';
+  document.getElementById('matrix-thead').innerHTML = thead;
+
+  const filteredDevs = state.devices.filter(function (dev) {
+    if (dev.name === 'KIT KÈM THEO MÁY') return false;
+    if (state.matrixFilterGroup === 'all') return true;
+    return dev.group === state.matrixFilterGroup;
+  });
+
+  let tbody = '';
+  filteredDevs.forEach(function (dev) {
+    const devNameCls = /fuji/i.test(dev.name) ? '!bg-emerald-50 text-emerald-900 border-l-4 border-l-emerald-500' : (
+      /canon/i.test(dev.name) ? '!bg-rose-50 text-rose-900 border-l-4 border-l-rose-500' : (
+      /dji/i.test(dev.name) ? '!bg-sky-50 text-sky-900 border-l-4 border-l-sky-500' : ''
+    ));
+    tbody += '<tr class="border-b border-stone-100"><td class="matrix-sticky-col px-2.5 py-2 font-bold text-[11px] border-r border-brand-border truncate max-w-[160px] ' + devNameCls + '">' + dev.name + '</td>';
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = y + '-' + pad2(m) + '-' + pad2(d);
+      const dayOrders = state.rentals.filter(function (r) {
+        if (isCancelled(r) || (r.body !== dev.name && r.lens !== dev.name)) return false;
+        return r.startDate <= iso && r.endDate >= iso;
+      });
+
+      if (!dayOrders.length) {
+        tbody += '<td data-cell-dev="' + dev.name.replace(/"/g, '&quot;') + '" data-cell-date="' + iso + '" class="cursor-pointer hover:bg-emerald-50 border-r border-stone-100 text-center py-1.5"></td>';
+      } else {
+        const hasOvernight = dayOrders.some(function (r) { return r.endDate > iso; });
+        const endingOrders = dayOrders.filter(function (r) { return r.endDate === iso; });
+        let cellHtml = '';
+        let cellCls = 'bg-brand-badSoft text-brand-bad';
+        if (hasOvernight || !endingOrders.length) {
+          cellHtml = 'FULL';
+        } else {
+          const maxEnd = endingOrders.reduce(function (best, r) {
+            return toMinutes(r.endTime) > toMinutes(best) ? r.endTime : best;
+          }, '00:00');
+          if (!maxEnd || maxEnd === '00:00' || toMinutes(maxEnd) >= 22 * 60) {
+            cellHtml = 'FULL';
+          } else {
+            cellCls = 'bg-brand-warnSoft text-brand-warn';
+            cellHtml = (state.timeFormat === 'prefix' ? 'Về ' : '') + maxEnd;
+          }
+        }
+        tbody += '<td data-cell-dev="' + dev.name.replace(/"/g, '&quot;') + '" data-cell-date="' + iso + '" class="cursor-pointer border-r border-white text-center py-1.5 px-0.5 font-extrabold text-[9.5px] whitespace-nowrap ' + cellCls + '">' + cellHtml + '</td>';
+      }
+    }
+    tbody += '</tr>';
+  });
+  document.getElementById('matrix-tbody').innerHTML = tbody;
+}
+
+function renderDailyOps() {
+  const opsInput = document.getElementById('ops-date-input');
+  const todayStr = toDateStr(new Date());
+  const selectedDate = (opsInput && opsInput.value) ? opsInput.value : todayStr;
+
+  const departList = state.rentals.filter(function (r) {
+    return !isCancelled(r) && r.startDate === selectedDate;
+  });
+  const returnList = state.rentals.filter(function (r) {
+    return !isCancelled(r) && r.endDate === selectedDate;
+  });
+
+  document.getElementById('ops-depart-count').textContent = departList.length + ' đơn';
+  document.getElementById('ops-return-count').textContent = returnList.length + ' đơn';
+
+  const refundOrders = state.rentals.filter(function (r) {
+    return !isCancelled(r) && r.endDate === selectedDate && getCashDepositAmount(r) > 0 && !state.refundedDeposits[getDepositKey(r)];
+  });
+  const refundTotal = refundOrders.reduce(function (s, r) { return s + getCashDepositAmount(r); }, 0);
+  const refundValEl = document.getElementById('ops-refund-value');
+  if (refundValEl) {
+    if (refundTotal > 0) {
+      refundValEl.textContent = fmtMoney(refundTotal);
+      refundValEl.className = 'text-sm sm:text-base font-extrabold text-orange-700 mt-0.5 leading-tight tabular-nums';
+    } else {
+      refundValEl.textContent = 'Không có cọc cần hoàn';
+      refundValEl.className = 'text-[11px] sm:text-sm font-extrabold text-brand-muted mt-0.5 leading-tight tabular-nums';
+    }
+  }
+}
+
+function populateBookingDropdowns() {
+  const bodySel = document.getElementById('bk-body');
+  const lensSel = document.getElementById('bk-lens');
+  const bodies = state.devices.filter(function (d) { return d.group === 'body'; });
+  const lenses = state.devices.filter(function (d) { return d.group === 'lens'; });
+
+  bodySel.innerHTML = '<option value="Không body">Không body</option>' +
+    bodies.map(function (d) { return '<option value="' + d.name.replace(/"/g, '&quot;') + '">' + d.name + '</option>'; }).join('');
+  lensSel.innerHTML = '<option value="Không lấy lens">Không lấy lens</option>' +
+    lenses.map(function (d) { return '<option value="' + d.name.replace(/"/g, '&quot;') + '">' + d.name + '</option>'; }).join('');
+}
+
+function recalcBookingModal() {
+  const sDate = document.getElementById('bk-start-date').value;
+  const sTime = document.getElementById('bk-start-time').value;
+  const eDate = document.getElementById('bk-end-date').value;
+  const eTime = document.getElementById('bk-end-time').value;
+  const body = document.getElementById('bk-body').value;
+  const lens = document.getElementById('bk-lens').value;
+  const disc = Math.max(0, Math.min(100, Number(document.getElementById('bk-discount').value) || 0));
+
+  if (!state.editingRental || state.editPriceMode === 'recalc') {
+    const dur = calcDays(sDate, sTime, eDate, eTime);
+    const bp = estimateDevicePrice(body, dur.days);
+    const lp = estimateDevicePrice(lens, dur.days);
+    document.getElementById('bk-price-body').value = fmtNumberDot(bp);
+    document.getElementById('bk-price-lens').value = fmtNumberDot(lp);
+    document.getElementById('bk-total').value = fmtNumberDot(Math.round((bp + lp) * (1 - disc / 100)));
+  }
+}
+
+function syncManualTotal() {
+  const bpEl = document.getElementById('bk-price-body');
+  const lpEl = document.getElementById('bk-price-lens');
+  const totEl = document.getElementById('bk-total');
+  const bp = parseMoneyInput(bpEl.value);
+  const lp = parseMoneyInput(lpEl.value);
+  const disc = Math.max(0, Math.min(100, Number(document.getElementById('bk-discount').value) || 0));
+  bpEl.value = fmtNumberDot(bp);
+  lpEl.value = fmtNumberDot(lp);
+  totEl.value = fmtNumberDot(Math.round((bp + lp) * (1 - disc / 100)));
+}
+
+function openBookingModal(prefill) {
+  populateBookingDropdowns();
+  const p = prefill || {};
+  state.editingRental = p._editRental || null;
+  const banner = document.getElementById('bk-edit-banner');
+  const submitBtn = document.getElementById('btn-submit-booking');
+
+  if (state.editingRental) {
+    const er = state.editingRental;
+    state.editPriceMode = 'keep';
+    banner.classList.remove('hidden');
+    submitBtn.textContent = 'Lưu thay đổi & Đồng bộ Sheet';
+    document.getElementById('bk-start-date').value = er.startDate || '';
+    document.getElementById('bk-start-time').value = er.startTime || '09:00';
+    document.getElementById('bk-end-date').value = er.endDate || '';
+    document.getElementById('bk-end-time').value = er.endTime || '18:00';
+    document.getElementById('bk-body').value = er.body || 'Không body';
+    document.getElementById('bk-lens').value = er.lens || 'Không lấy lens';
+    document.getElementById('bk-customer-name').value = er.customerName || '';
+    document.getElementById('bk-customer-phone').value = er.customerPhone || '';
+    document.getElementById('bk-status').value = er.status || 'Đã chốt';
+    document.getElementById('bk-pickup').value = er.pickupPlace || 'Tại shop';
+    document.getElementById('bk-return').value = er.returnPlace || 'Tại shop';
+    document.getElementById('bk-note').value = er.note || '';
+    document.getElementById('bk-cash-deposit').value = fmtNumberDot(getCashDepositAmount(er));
+    document.getElementById('bk-discount').value = parseInt(String(er.discount || '0'), 10) || 0;
+    document.getElementById('bk-price-body').value = fmtNumberDot(er.bodyPrice || 0);
+    document.getElementById('bk-price-lens').value = fmtNumberDot(er.lensPrice || 0);
+    document.getElementById('bk-total').value = fmtNumberDot(er.total || 0);
+  } else {
+    state.editPriceMode = 'recalc';
+    banner.classList.add('hidden');
+    submitBtn.textContent = 'Lưu & Đẩy về Google Sheet';
+    document.getElementById('bk-start-date').value = p.startDate || document.getElementById('qc-start-date').value;
+    document.getElementById('bk-start-time').value = p.startTime || document.getElementById('qc-start-time').value || '09:00';
+    document.getElementById('bk-end-date').value = p.endDate || document.getElementById('qc-end-date').value;
+    document.getElementById('bk-end-time').value = p.endTime || document.getElementById('qc-end-time').value || '18:00';
+    if (p.body) document.getElementById('bk-body').value = p.body;
+    if (p.lens) document.getElementById('bk-lens').value = p.lens;
+    document.getElementById('bk-customer-name').value = '';
+    document.getElementById('bk-customer-phone').value = '';
+    document.getElementById('bk-note').value = '';
+    document.getElementById('bk-cash-deposit').value = '0';
+    document.getElementById('bk-discount').value = '0';
+    recalcBookingModal();
+  }
+  openModal('modal-booking');
+}
+
+function renderEditSearchResults() {
+  const input = document.getElementById('edit-search-input');
+  const box = document.getElementById('edit-search-results');
+  if (!input || !box) return;
+  const q = String(input.value || '').trim().toLowerCase();
+  const matches = state.rentals.filter(function (r) {
+    if (!q) return true;
+    return String(r.customerName || '').toLowerCase().includes(q) ||
+           String(r.customerPhone || '').toLowerCase().includes(q);
+  }).slice().reverse().slice(0, 30);
+
+  if (!matches.length) {
+    box.innerHTML = '<div class="text-center text-xs text-brand-muted py-6">Không tìm thấy đơn phù hợp.</div>';
+    return;
+  }
+  box.innerHTML = matches.map(function (r) {
+    const idx = state.rentals.indexOf(r);
+    const cust = [r.customerName, r.customerPhone].filter(Boolean).join(' · ') || 'Khách hàng';
+    return '<button type="button" data-edit-idx="' + idx + '" class="w-full text-left p-3 rounded-xl bg-stone-50 hover:bg-orange-50 border border-brand-border transition space-y-1">' +
+      '<div class="font-bold text-xs">' + cust + '</div>' +
+      '<div class="text-[11px] text-brand-muted tabular-nums">' +
+      fmtDateVN(r.startDate) + ' ' + (r.startTime || '') + ' → ' + fmtDateVN(r.endDate) + '</div></button>';
+  }).join('');
+
+  box.querySelectorAll('button[data-edit-idx]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const idx = Number(btn.getAttribute('data-edit-idx'));
+      const target = state.rentals[idx];
+      if (!target) return;
+      closeModal('modal-edit-search');
+      openBookingModal({ _editRental: target });
+    });
+  });
+}
+
+function showReceiptModal(r) {
+  const gear = [r.body, r.lens].filter(Boolean).join(' + ') || 'Thiết bị Lens Fuji';
+  const cust = r.customerName || 'Khách hàng';
+  const phone = r.customerPhone || '—';
+  const totalTxt = fmtMoney(r.total);
+  document.getElementById('receipt-body').innerHTML =
+    '<div class="flex justify-between gap-2"><span class="text-brand-muted">Khách:</span><span class="font-bold">' + cust + '</span></div>' +
+    '<div class="flex justify-between gap-2"><span class="text-brand-muted">SĐT:</span><span class="font-bold tabular-nums">' + phone + '</span></div>' +
+    '<div class="flex justify-between gap-2"><span class="text-brand-muted">Thiết bị:</span><span class="font-bold">' + gear + '</span></div>' +
+    '<div class="flex justify-between gap-2"><span class="text-brand-muted">Nhận:</span><span class="font-semibold">' + fmtDateVN(r.startDate) + ' ' + r.startTime + '</span></div>' +
+    '<div class="flex justify-between gap-2"><span class="text-brand-muted">Trả:</span><span class="font-semibold">' + fmtDateVN(r.endDate) + ' ' + r.endTime + '</span></div>' +
+    '<div class="pt-2 mt-1 border-t border-stone-200 flex justify-between items-center"><span class="font-bold">Tổng:</span><span class="text-base font-black text-brand-accent tabular-nums">' + totalTxt + '</span></div>';
+  openModal('modal-receipt');
+}
+
+async function submitBooking() {
+  const sDate = document.getElementById('bk-start-date').value;
+  const sTime = document.getElementById('bk-start-time').value;
+  const eDate = document.getElementById('bk-end-date').value;
+  const eTime = document.getElementById('bk-end-time').value;
+  const dur = calcDays(sDate, sTime, eDate, eTime);
+  const bodyVal = document.getElementById('bk-body').value;
+  const lensVal = document.getElementById('bk-lens').value;
+  const cashDeposit = parseMoneyInput(document.getElementById('bk-cash-deposit').value);
+  let noteText = document.getElementById('bk-note').value.trim();
+  if (cashDeposit > 0 && !/CỌC\s*TM\s*:/i.test(noteText)) {
+    noteText = ('[CỌC TM: ' + fmtNumberDot(cashDeposit) + '] ' + noteText).trim();
+  }
+
+  const rental = {
+    status: document.getElementById('bk-status').value,
+    startDate: sDate,
+    endDate: eDate,
+    days: dur.days,
+    startTime: sTime,
+    endTime: eTime,
+    hours: dur.hours,
+    type: dur.days < 1 ? '6H' : String(dur.days),
+    customerName: document.getElementById('bk-customer-name').value.trim(),
+    customerPhone: document.getElementById('bk-customer-phone').value.trim(),
+    body: bodyVal === 'Không body' ? '' : bodyVal,
+    lens: lensVal === 'Không lấy lens' ? '' : lensVal,
+    pickupPlace: document.getElementById('bk-pickup').value,
+    returnPlace: document.getElementById('bk-return').value,
+    bodyPrice: parseMoneyInput(document.getElementById('bk-price-body').value),
+    lensPrice: parseMoneyInput(document.getElementById('bk-price-lens').value),
+    cashDeposit: cashDeposit,
+    discount: String(document.getElementById('bk-discount').value || '0') + '%',
+    total: parseMoneyInput(document.getElementById('bk-total').value),
+    note: noteText
+  };
+
+  const editing = state.editingRental;
+  if (editing) {
+    Object.assign(editing, rental);
+    state.editingRental = null;
+    if (state.isLive) { lsSet(STORAGE_DATA, { rentals: state.rentals, prices: state.prices, report: state.reportMeta, updatedAt: state.updatedAt }); }
+    closeModal('modal-booking');
+    renderAll();
+    showToast('✅ Đã sửa đơn trên máy!');
+    return;
+  }
+
+  state.rentals.push(rental);
+  if (state.isLive) { lsSet(STORAGE_DATA, { rentals: state.rentals, prices: state.prices, report: state.reportMeta, updatedAt: state.updatedAt }); }
+  closeModal('modal-booking');
+  renderAll();
+  showReceiptModal(rental);
+  showToast('✅ Đã lưu đơn thuê!');
+}
+
+function renderReport() {
+  const mk = state.reportMonth;
+  document.getElementById('report-month-input').value = mk;
+  document.querySelectorAll('.rpt-month-btn').forEach(function (b) {
+    const active = b.getAttribute('data-rpt-month') === mk;
+    b.className = 'rpt-month-btn px-3 py-1 rounded-full text-[11px] font-bold shrink-0 ' + (active ? 'bg-brand-ink text-white' : 'bg-stone-100 text-brand-muted');
+  });
+
+  const validRentals = state.rentals.filter(function (r) {
+    if (isCancelled(r)) return false;
+    return String(r.startDate || '').startsWith(mk);
+  });
+
+  let rentalRev = 0, dayOrders = 0, hourOrders = 0;
+  const devStats = {};
+
+  validRentals.forEach(function (r) {
+    rentalRev += Number(r.total) || 0;
+    if (/6h|giờ/i.test(String(r.type || '')) || Number(r.days) <= 0.5) hourOrders++; else dayOrders++;
+    [
+      { nm: r.body, p: Number(r.bodyPrice) || 0 },
+      { nm: r.lens, p: Number(r.lensPrice) || 0 }
+    ].forEach(function (part) {
+      const clean = String(part.nm || '').trim();
+      if (!clean || /không/i.test(clean)) return;
+      if (!devStats[clean]) devStats[clean] = { name: clean, count: 0, days: 0, rev: 0 };
+      devStats[clean].count += 1;
+      devStats[clean].days += Number(r.days) || 0;
+      devStats[clean].rev += part.p;
+    });
+  });
+
+  const extras = (state.extrasByMonth[mk] || []);
+  const costs = (state.costsByMonth[mk] || []);
+  const extraTotal = extras.reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0);
+  const costTotal = costs.reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0);
+  const totalRev = rentalRev + extraTotal;
+  const netProfit = totalRev - costTotal;
+  const margin = totalRev > 0 ? Math.round((netProfit / totalRev) * 100) : 0;
+
+  document.getElementById('kpi-total-rev').textContent = fmtMoney(totalRev);
+  document.getElementById('kpi-rev-breakdown').textContent = 'Thuê: ' + fmtMoney(rentalRev) + ' · Extra: ' + fmtMoney(extraTotal);
+  document.getElementById('kpi-total-orders').textContent = validRentals.length;
+  document.getElementById('kpi-orders-breakdown').textContent = 'Ngày: ' + dayOrders + ' · Giờ: ' + hourOrders;
+  document.getElementById('kpi-total-cost').textContent = fmtMoney(costTotal);
+  document.getElementById('kpi-cost-count').textContent = costs.length + ' khoản chi';
+  document.getElementById('kpi-net-profit').textContent = fmtMoney(netProfit);
+  document.getElementById('kpi-net-profit').className = 'text-lg sm:text-xl font-extrabold mt-1 tabular-nums ' + (netProfit >= 0 ? 'text-brand-ok' : 'text-brand-bad');
+  document.getElementById('kpi-margin').textContent = 'Biên: ' + margin + '%';
+
+  document.getElementById('extra-total-badge').textContent = fmtMoney(extraTotal);
+  document.getElementById('cost-total-badge').textContent = fmtMoney(costTotal);
+
+  document.getElementById('extra-list').innerHTML = extras.length ? extras.map(function (it, idx) {
+    return '<div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-emerald-50/60 border border-emerald-100 text-xs">' +
+      '<span class="font-semibold truncate">' + it.name + '</span>' +
+      '<div class="flex items-center gap-2 shrink-0"><span class="font-extrabold text-brand-ok tabular-nums">' + fmtMoney(it.amount) + '</span>' +
+      '<button type="button" data-del-extra-i="' + idx + '" class="text-stone-400 hover:text-red-600 font-bold">×</button></div></div>';
+  }).join('') : '<div class="text-center text-[11px] text-brand-muted py-3">Chưa có dịch vụ Extra.</div>';
+
+  document.getElementById('cost-list').innerHTML = costs.length ? costs.map(function (it, idx) {
+    return '<div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-red-50/50 border border-red-100 text-xs">' +
+      '<span class="font-semibold truncate">' + it.name + '</span>' +
+      '<div class="flex items-center gap-2 shrink-0"><span class="font-extrabold text-brand-bad tabular-nums">' + fmtMoney(it.amount) + '</span>' +
+      '<button type="button" data-del-cost-i="' + idx + '" class="text-stone-400 hover:text-red-600 font-bold">×</button></div></div>';
+  }).join('') : '<div class="text-center text-[11px] text-brand-muted py-3">Chưa có khoản chi P&L.</div>';
+
+  document.querySelectorAll('[data-del-extra-i]').forEach(function (b) {
+    b.onclick = function () {
+      const i = Number(b.getAttribute('data-del-extra-i'));
+      if (state.extrasByMonth[mk]) {
+        state.extrasByMonth[mk].splice(i, 1);
+        lsSet(STORAGE_EXTRAS, state.extrasByMonth);
+        renderReport();
+      }
+    };
+  });
+  document.querySelectorAll('[data-del-cost-i]').forEach(function (b) {
+    b.onclick = function () {
+      const i = Number(b.getAttribute('data-del-cost-i'));
+      if (state.costsByMonth[mk]) {
+        state.costsByMonth[mk].splice(i, 1);
+        lsSet(STORAGE_COSTS, state.costsByMonth);
+        renderReport();
+      }
+    };
+  });
+
+  const rows = Object.values(devStats).sort(function (a, b) {
+    return state.chartMode === 'count' ? (b.count - a.count) : (b.rev - a.rev);
+  });
+
+  const top8 = rows.slice(0, 8);
+  const maxVal = top8.reduce(function (m, x) { return Math.max(m, state.chartMode === 'count' ? x.count : x.rev); }, 1);
+  document.getElementById('report-chart').innerHTML = top8.length ? top8.map(function (x) {
+    const val = state.chartMode === 'count' ? x.count : x.rev;
+    const pct = Math.max(4, Math.round((val / maxVal) * 100));
+    return '<div class="space-y-1"><div class="flex justify-between text-xs"><span class="font-bold truncate">' + x.name + '</span><span class="font-extrabold text-brand-accent tabular-nums">' + (state.chartMode === 'count' ? (val + ' lượt') : fmtMoney(val)) + '</span></div>' +
+      '<div class="h-2.5 rounded-full bg-stone-100 overflow-hidden"><div class="h-full rounded-full bg-brand-accent" style="width:' + pct + '%"></div></div></div>';
+  }).join('') : '<div class="text-center text-xs text-brand-muted py-4">Chưa có dữ liệu.</div>';
+
+  document.getElementById('rpt-table-body').innerHTML = rows.length ? rows.map(function (x) {
+    const share = rentalRev > 0 ? Math.round((x.rev / rentalRev) * 1000) / 10 : 0;
+    return '<tr><td class="py-2 px-3 font-bold">' + x.name + '</td>' +
+      '<td class="py-2 px-2 text-center font-semibold tabular-nums">' + x.count + '</td>' +
+      '<td class="py-2 px-2 text-center text-brand-muted tabular-nums">' + (Math.round(x.days * 10) / 10) + '</td>' +
+      '<td class="py-2 px-3 text-right font-extrabold text-brand-accent tabular-nums">' + fmtMoney(x.rev) + '</td>' +
+      '<td class="py-2 px-3 text-right text-brand-muted tabular-nums">' + share + '%</td></tr>';
+  }).join('') : '<tr><td colspan="5" class="py-6 text-center text-brand-muted">Không có dữ liệu.</td></tr>';
+}
+
+function renderAll() {
+  updateSyncBadge();
+  renderQuickCheck();
+  renderMatrix();
+  renderDailyOps();
+  if (state.activeTab === 'report') renderReport();
+}
+
+function bindEvents() {
+  document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+    btn.addEventListener('click', function () { closeModal(btn.getAttribute('data-close-modal')); });
+  });
+
+  document.getElementById('tab-calendar').addEventListener('click', function () {
+    state.activeTab = 'calendar';
+    document.getElementById('view-calendar').classList.remove('hidden');
+    document.getElementById('view-report').classList.add('hidden');
+    this.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brand-accent text-white shadow-sm';
+    document.getElementById('tab-report').className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-brand-border text-brand-muted';
+  });
+  document.getElementById('tab-report').addEventListener('click', function () {
+    state.activeTab = 'report';
+    document.getElementById('view-report').classList.remove('hidden');
+    document.getElementById('view-calendar').classList.add('hidden');
+    this.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brand-accent text-white shadow-sm';
+    document.getElementById('tab-calendar').className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-brand-border text-brand-muted';
+    renderReport();
+  });
+
+  document.getElementById('btn-open-settings').addEventListener('click', function () {
+    document.getElementById('cfg-exec-url').value = state.config.execUrl || '';
+    document.getElementById('cfg-secret-key').value = state.config.secretKey || '';
+    document.getElementById('cfg-month').value = state.config.month || 'T12';
+    openModal('modal-settings');
+  });
+  document.getElementById('btn-save-cfg').addEventListener('click', function () {
+    state.config = {
+      execUrl: document.getElementById('cfg-exec-url').value.trim().replace(/\/u\/\d+\//, '/'),
+      secretKey: document.getElementById('cfg-secret-key').value.trim(),
+      month: document.getElementById('cfg-month').value
+    };
+    lsSet(STORAGE_CFG, state.config);
+    showToast('💾 Đã lưu cấu hình!');
+  });
+  document.getElementById('btn-sync-now').addEventListener('click', function () {
+    state.config = {
+      execUrl: document.getElementById('cfg-exec-url').value.trim().replace(/\/u\/\d+\//, '/'),
+      secretKey: document.getElementById('cfg-secret-key').value.trim(),
+      month: document.getElementById('cfg-month').value
+    };
+    lsSet(STORAGE_CFG, state.config);
+    syncFromSheet(true);
+  });
+  document.getElementById('btn-quick-sync').addEventListener('click', function () { syncFromSheet(false); });
+  document.getElementById('btn-open-booking').addEventListener('click', function () { openBookingModal(); });
+  document.getElementById('btn-open-edit-search').addEventListener('click', function () {
+    document.getElementById('edit-search-input').value = '';
+    renderEditSearchResults();
+    openModal('modal-edit-search');
+  });
+  document.getElementById('edit-search-input').addEventListener('input', renderEditSearchResults);
+  document.getElementById('btn-cancel-edit-mode').addEventListener('click', function () {
+    state.editingRental = null;
+    closeModal('modal-booking');
+  });
+
+  document.querySelectorAll('.qc-filter-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.qcFilter = btn.getAttribute('data-qc-filter') || 'all';
+      document.querySelectorAll('.qc-filter-btn').forEach(function (b) {
+        b.className = 'qc-filter-btn px-3 py-1 rounded-full text-[11px] font-bold shrink-0 ' + (b === btn ? 'bg-brand-ink text-white' : 'bg-stone-100 text-brand-muted');
+      });
+      renderQuickCheck();
+    });
+  });
+
+  document.getElementById('btn-prev-month').addEventListener('click', function () {
+    state.matrixMonth--; if (state.matrixMonth < 1) { state.matrixMonth = 12; state.matrixYear--; }
+    renderMatrix();
+  });
+  document.getElementById('btn-next-month').addEventListener('click', function () {
+    state.matrixMonth++; if (state.matrixMonth > 12) { state.matrixMonth = 1; state.matrixYear++; }
+    renderMatrix();
+  });
+  document.querySelectorAll('[data-jump-month]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      const p = b.getAttribute('data-jump-month').split('-');
+      state.matrixYear = Number(p[0]); state.matrixMonth = Number(p[1]);
+      renderMatrix();
+    });
+  });
+  document.getElementById('matrix-filter-group').addEventListener('change', function () {
+    state.matrixFilterGroup = this.value; renderMatrix();
+  });
+  document.getElementById('toggle-fmt-short').addEventListener('click', function () {
+    state.timeFormat = 'short';
+    this.className = 'px-2 py-0.5 rounded-md bg-white shadow-sm text-brand-ink';
+    document.getElementById('toggle-fmt-prefix').className = 'px-2 py-0.5 rounded-md text-brand-muted';
+    renderMatrix();
+  });
+  document.getElementById('toggle-fmt-prefix').addEventListener('click', function () {
+    state.timeFormat = 'prefix';
+    this.className = 'px-2 py-0.5 rounded-md bg-white shadow-sm text-brand-ink';
+    document.getElementById('toggle-fmt-short').className = 'px-2 py-0.5 rounded-md text-brand-muted';
+    renderMatrix();
+  });
+
+  ['bk-start-date', 'bk-start-time', 'bk-end-date', 'bk-end-time', 'bk-body', 'bk-lens', 'bk-discount'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', recalcBookingModal);
+  });
+  document.getElementById('bk-price-body').addEventListener('input', syncManualTotal);
+  document.getElementById('bk-price-lens').addEventListener('input', syncManualTotal);
+  document.getElementById('bk-total').addEventListener('input', function () {
+    this.value = fmtNumberDot(parseMoneyInput(this.value));
+  });
+  document.getElementById('bk-cash-deposit').addEventListener('input', function () {
+    this.value = fmtNumberDot(parseMoneyInput(this.value));
+  });
+  document.getElementById('btn-submit-booking').addEventListener('click', submitBooking);
+
+  document.getElementById('btn-copy-receipt').addEventListener('click', function () {
+    state.lastReceiptText = 'LENS FUJI — XÁC NHẬN GIỮ LỊCH\nVui lòng mang theo CCCD khi nhận thiết bị.\nCảm ơn bạn!';
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(state.lastReceiptText).then(function () {
+        showToast('📋 Đã copy biên nhận!');
+      });
+    }
+  });
+
+  document.querySelectorAll('.rpt-month-btn').forEach(function (b) {
+    b.addEventListener('click', function () { state.reportMonth = b.getAttribute('data-rpt-month'); renderReport(); });
+  });
+  document.getElementById('report-month-input').addEventListener('change', function () {
+    if (this.value) { state.reportMonth = this.value; renderReport(); }
+  });
+  document.getElementById('extra-amount-input').addEventListener('input', function () {
+    this.value = fmtNumberDot(parseMoneyInput(this.value));
+  });
+  document.getElementById('cost-amount-input').addEventListener('input', function () {
+    this.value = fmtNumberDot(parseMoneyInput(this.value));
+  });
+  document.getElementById('btn-add-extra').addEventListener('click', function () {
+    const name = document.getElementById('extra-name-input').value.trim();
+    const amount = parseMoneyInput(document.getElementById('extra-amount-input').value);
+    if (!name || amount <= 0) return showToast('Nhập tên dịch vụ và số tiền > 0.', true);
+    if (!state.extrasByMonth[state.reportMonth]) state.extrasByMonth[state.reportMonth] = [];
+    state.extrasByMonth[state.reportMonth].push({ name: name, amount: amount });
+    lsSet(STORAGE_EXTRAS, state.extrasByMonth);
+    document.getElementById('extra-name-input').value = '';
+    document.getElementById('extra-amount-input').value = '';
+    renderReport();
+  });
+  document.getElementById('btn-add-cost').addEventListener('click', function () {
+    const name = document.getElementById('cost-name-input').value.trim();
+    const amount = parseMoneyInput(document.getElementById('cost-amount-input').value);
+    if (!name || amount <= 0) return showToast('Nhập nội dung chi và số tiền > 0.', true);
+    if (!state.costsByMonth[state.reportMonth]) state.costsByMonth[state.reportMonth] = [];
+    state.costsByMonth[state.reportMonth].push({ name: name, amount: amount });
+    lsSet(STORAGE_COSTS, state.costsByMonth);
+    document.getElementById('cost-name-input').value = '';
+    document.getElementById('cost-amount-input').value = '';
+    renderReport();
+  });
+  document.getElementById('chart-mode-rev').addEventListener('click', function () {
+    state.chartMode = 'rev';
+    this.className = 'px-2.5 py-0.5 rounded-md bg-white shadow-sm text-brand-ink';
+    document.getElementById('chart-mode-count').className = 'px-2.5 py-0.5 rounded-md text-brand-muted';
+    renderReport();
+  });
+  document.getElementById('chart-mode-count').addEventListener('click', function () {
+    state.chartMode = 'count';
+    this.className = 'px-2.5 py-0.5 rounded-md bg-white shadow-sm text-brand-ink';
+    document.getElementById('chart-mode-rev').className = 'px-2.5 py-0.5 rounded-md text-brand-muted';
+    renderReport();
+  });
+  document.getElementById('rpt-search').addEventListener('input', renderReport);
+  document.getElementById('rpt-sort').addEventListener('change', renderReport);
+
+  document.getElementById('btn-test-tet').addEventListener('click', function () {
+    document.getElementById('qc-start-date').value = '2027-02-01';
+    document.getElementById('qc-start-time').value = '09:00';
+    document.getElementById('qc-end-date').value = '2027-02-09';
+    document.getElementById('qc-end-time').value = '18:00';
+    state.matrixYear = 2027; state.matrixMonth = 2;
+    renderAll();
+  });
+  document.getElementById('btn-reset-today').addEventListener('click', function () {
+    const now = new Date();
+    const tmr = new Date(now.getTime() + 86400000);
+    document.getElementById('qc-start-date').value = toDateStr(now);
+    document.getElementById('qc-start-time').value = '09:00';
+    document.getElementById('qc-end-date').value = toDateStr(tmr);
+    document.getElementById('qc-end-time').value = '18:00';
+    renderQuickCheck();
+  });
+  document.getElementById('ops-date-input').addEventListener('change', renderDailyOps);
+}
+
+function init() {
+  const now = new Date();
+  const tmr = new Date(now.getTime() + 86400000);
+  document.getElementById('qc-start-date').value = toDateStr(now);
+  document.getElementById('qc-start-time').value = '09:00';
+  document.getElementById('qc-end-date').value = toDateStr(tmr);
+  document.getElementById('qc-end-time').value = '18:00';
+  document.getElementById('ops-date-input').value = toDateStr(now);
+  rebuildDevices();
+  bindEvents();
+  renderAll();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+})();
+  </script>
+</body>
+</html>
