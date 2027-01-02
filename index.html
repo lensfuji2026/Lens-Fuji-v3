@@ -182,6 +182,20 @@
           <input type="date" id="ops-date-input" class="h-9 px-2.5 rounded-xl border border-brand-border bg-white text-xs font-semibold tabular-nums" />
         </div>
         <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" id="ops-bill-card" class="hidden col-span-3 flex items-center justify-between gap-2 text-left p-3 rounded-xl bg-amber-50 border border-amber-300 transition cursor-pointer">
+            <div class="min-w-0">
+              <div class="text-[11px] sm:text-xs font-bold text-amber-900">🧾 Khách gửi bill, app chưa có đơn</div>
+              <div id="ops-bill-sub" class="text-[10px] text-amber-800">Coi lại Messenger rồi lên đơn giúp khách nha</div>
+            </div>
+            <div id="ops-bill-count" class="shrink-0 text-sm sm:text-base font-extrabold text-amber-800 tabular-nums">0 khách</div>
+          </button>
+          <button type="button" id="ops-ext-card" class="hidden col-span-3 flex items-center justify-between gap-2 text-left p-3 rounded-xl bg-red-50 border border-red-200 transition cursor-pointer">
+            <div class="min-w-0">
+              <div class="text-[11px] sm:text-xs font-bold text-red-700">⚠️ Đơn gia hạn cần theo dõi đặc biệt</div>
+              <div id="ops-ext-sub" class="text-[10px] text-brand-muted"></div>
+            </div>
+            <div id="ops-ext-count" class="shrink-0 text-sm sm:text-base font-extrabold text-red-700 tabular-nums">0 đơn</div>
+          </button>
           <button type="button" id="ops-web-card" class="col-span-3 flex items-center justify-between gap-2 text-left p-3 rounded-xl bg-stone-50 border border-brand-border transition cursor-pointer">
             <div class="min-w-0">
               <div class="text-[11px] sm:text-xs font-bold">🌐 Đơn chờ xác nhận từ web</div>
@@ -207,6 +221,20 @@
             <div class="text-[10px] font-semibold text-brand-muted">Cọc cần hoàn</div>
             <div id="ops-refund-value" class="text-[11px] sm:text-sm font-extrabold text-brand-muted mt-0.5 leading-tight tabular-nums">Không có cọc cần hoàn</div>
           </button>
+        </div>
+        <div id="ops-bill-box" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold text-amber-900">
+            <span>Khách gửi bill, app chưa có đơn</span>
+            <button type="button" id="ops-bill-box-close" aria-label="Đóng" class="text-amber-800 hover:text-brand-ink font-bold text-sm leading-none">×</button>
+          </div>
+          <div id="ops-bill-list" class="space-y-2"></div>
+        </div>
+        <div id="ops-ext-box" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold text-red-700">
+            <span>Đơn gia hạn cần theo dõi đặc biệt</span>
+            <button type="button" id="ops-ext-box-close" aria-label="Đóng" class="hover:text-brand-ink font-bold text-sm leading-none">×</button>
+          </div>
+          <div id="ops-ext-list" class="space-y-2"></div>
         </div>
         <div id="ops-web-box" class="hidden p-3 rounded-xl bg-stone-50 border border-brand-border space-y-2">
           <div class="flex items-center justify-between text-xs font-bold text-brand-ink">
@@ -669,6 +697,19 @@
     </div>
   </div>
 
+  <div id="modal-watch-ask" class="fixed inset-0 z-[60] hidden bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-brand-border p-4 space-y-3">
+      <h3 class="font-bold text-sm">Khách này có cần chú ý không?</h3>
+      <p id="watch-ask-who" class="text-xs text-brand-muted tabular-nums"></p>
+      <p id="watch-ask-late" class="hidden text-xs font-semibold text-brand-warn"></p>
+      <input id="watch-ask-reason" maxlength="200" aria-label="Lý do" placeholder="Lý do, không bắt buộc" class="w-full h-10 px-3 rounded-xl border border-brand-border text-xs" />
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="watch-ask-yes" class="min-h-[44px] px-3 rounded-xl text-sm font-bold bg-brand-ink text-white">Có, lưu lại</button>
+        <button type="button" data-close-modal="modal-watch-ask" class="min-h-[44px] px-3 rounded-xl text-sm font-bold border border-brand-border">Không</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-receipt" class="fixed inset-0 z-[60] hidden bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="paper rounded-2xl w-full max-w-sm shadow-2xl border-2 border-brand-accent/30 overflow-hidden" style="display:flex;flex-direction:column;max-height:calc(100dvh - 32px)">
       <div style="overflow-y:auto;min-height:0;flex:1 1 auto">
@@ -703,6 +744,7 @@ const STORAGE_RETURNED = 'lensFujiReturnedOrders';
 const STORAGE_PUSH = 'lensFujiPush';
 const STORAGE_OPTIONS = 'lensFujiSheetOptions';
 const STORAGE_WATCH = 'lensFujiWatchList';
+const STORAGE_BILL = 'lensFujiBill';
 const KIT_NAME = 'KIT KÈM THEO MÁY';
 
 function lsGet(key, fallback) {
@@ -752,6 +794,7 @@ const state = {
   returnedOrders: lsGet(STORAGE_RETURNED, {}),
   options: lsGet(STORAGE_OPTIONS, {}),
   watchList: lsGet(STORAGE_WATCH, []),
+  bills: lsGet(STORAGE_BILL, { bill: [], luc: 0 }),
   syncing: false,
   syncAgain: false,
   ordersContext: null,
@@ -1095,6 +1138,144 @@ function confirmWebPayment(r) {
   if (saveSnapshot()) autoPush();
 }
 
+// ===== NHẮC BILL CHƯA CÓ ĐƠN =====
+// LichWeb gửi các bill khách nhắn qua Messenger, app tự so với đơn. Lan lên đơn xong là nhắc tự mất.
+const BILL_CHO = 15 * 60000; // chờ 15 phút cho Lan kịp nhập, rồi mới nhắc
+const BILL_GAN = 7 * 86400000; // 2 bill cách nhau tối đa 7 ngày là "nối đuôi" (Alex chốt)
+// Các đơn của khách gửi bill này, tính đơn trả máy từ ngày `day` trở đi
+function billOrders(b, day) {
+  const chu = ' ' + (b.chu || '') + ' ', fb = ' ' + foldText(b.ten) + ' ';
+  return state.rentals.filter(function (r) {
+    if (isCancelled(r) || r._sample || (r.endDate || r.startDate || '') < day) return false;
+    const phone = phoneKey(r.customerPhone);
+    if (phone && (b.sdt || []).indexOf(phone) >= 0) return true;
+    const words = foldText(r.customerName).replace(/[^a-z0-9 ]+/g, ' ').trim().split(/\s+/).filter(Boolean), two = words.slice(-2).join(' ');
+    if (!words.length) return false;
+    if (words.length > 1 && (chu.indexOf(' ' + two + ' ') >= 0 || fb.indexOf(' ' + two + ' ') >= 0)) return true;
+    // Đơn chỉ ghi một chữ tên: phải khớp thêm số tiền
+    const last = ' ' + words[words.length - 1] + ' ', total = Number(r.total) || 0;
+    return b.tien > 0 && (chu.indexOf(last) >= 0 || fb.indexOf(last) >= 0) && [parseNote(r.note).hold, total, Math.round(total / 2)].indexOf(b.tien) >= 0;
+  });
+}
+function billDay(b) { return toDateStr(new Date(b.luc)); }
+// Khách đang có đơn chưa trả mà gửi thêm bill nối đuôi bill trước: trả về đơn đang thuê nếu có vẻ là gia hạn.
+// Bill trả nốt tiền thuê, bill thế chân và bill gửi lại hai lần thì không tính.
+function billExtension(list, b) {
+  const chain = [b];
+  for (let i = list.indexOf(b) - 1; i >= 0; i--) {
+    if (!list[i].tien) continue;
+    if (chain[0].luc - list[i].luc > BILL_GAN) break;
+    chain.unshift(list[i]);
+  }
+  if (!b.tien || chain.length < 2) return null;
+  const who = { ten: b.ten, tien: b.tien, chu: chain.map(function (x) { return x.chu || ''; }).join(' '), sdt: [].concat.apply([], list.map(function (x) { return x.sdt || []; })) };
+  const orders = billOrders(who, billDay(chain[0])), open = orders.filter(function (r) { return (r.endDate || r.startDate) >= billDay(b); });
+  if (!open.length) return null;
+  const explained = function (x, i) {
+    const prev = chain[i - 1];
+    if (!prev) return false;
+    if (x.tien === prev.tien && x.luc - prev.luc < 3600000) return true;
+    return orders.some(function (r) {
+      const n = parseNote(r.note), total = Number(r.total) || 0;
+      return (total > 0 && (x.tien === total - prev.tien || (n.hold > 0 && x.tien === total - n.hold))) || (n.cash > 0 && x.tien === n.cash);
+    });
+  };
+  if (explained(b, chain.length - 1)) return null;
+  if (chain.filter(function (x, i) { return !explained(x, i); }).length <= orders.length) return null; // đơn gia hạn đã có trong app
+  open.sort(function (x, y) { return ((x.endDate || '') + (x.endTime || '')).localeCompare((y.endDate || '') + (y.endTime || '')); });
+  return open[open.length - 1];
+}
+function missingBills() { // gộp theo khách
+  const by = new Map(), out = [], now = Date.now(), days = (state.bills.ngay || 3) * 86400000;
+  (state.bills.bill || []).forEach(function (b) { if (!by.has(b.khach)) by.set(b.khach, []); by.get(b.khach).push(b); });
+  by.forEach(function (list) {
+    list.sort(function (a, b) { return a.luc - b.luc; });
+    const fresh = list.filter(function (b) { return !b.tat && now - b.luc >= BILL_CHO && now - b.luc < days; });
+    const miss = fresh.filter(function (b) { return !billOrders(b, billDay(b)).length; });
+    const last = fresh[fresh.length - 1], from = last && billExtension(list, last);
+    if (from) {
+      const i = list.indexOf(last), prev = list.slice(0, i).filter(function (b) { return b.tien; }).pop();
+      out.push({ ten: from.customerName || last.ten, sdt: [phoneKey(from.customerPhone)].filter(Boolean), ids: fresh.map(function (b) { return b.id; }), list: [prev, last], from: from });
+    } else if (miss.length) out.push({ ten: miss[0].ten, sdt: miss[miss.length - 1].sdt || [], ids: miss.map(function (b) { return b.id; }), list: miss });
+  });
+  return out;
+}
+function billRowHtml(g, i) {
+  const phone = g.sdt.length ? '0' + g.sdt[0] : '';
+  return '<div class="p-3 rounded-xl bg-white border border-amber-200 space-y-2">' +
+    '<div><div class="font-bold text-sm">' + esc(g.ten || 'Khách Messenger') + (g.from ? ' <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">Gia hạn hay đơn mới?</span>' : '') + '</div>' +
+    (phone ? '<div class="text-xs text-brand-muted tabular-nums">' + esc(phone) + '</div>' : '') +
+    g.list.map(function (b) { const d = new Date(b.luc); return '<div class="text-xs tabular-nums">Gửi ' + (b.tien ? 'bill <b>' + esc(fmtMoney(b.tien)) + '</b>' : 'hình chưa đọc được') + ' lúc ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' ngày ' + esc(fmtDateVN(toDateStr(d)).slice(0, 5)) + '</div>'; }).join('') +
+    (g.from ? '<div class="text-xs text-brand-muted mt-1">Đang thuê ' + esc([g.from.body, g.from.lens].filter(Boolean).join(' + ')) + ', trả ' + esc((g.from.endTime || '') + ' ' + fmtDateVN(g.from.endDate).slice(0, 5)) + '</div><div class="text-xs font-semibold text-brand-bad mt-1">⚠️ Dễ dính lừa đảo, thấy tiền vào tài khoản rồi hãy lên đơn</div>' : '') + '</div>' +
+    (g.from
+      ? '<div class="grid grid-cols-2 gap-2"><button type="button" data-billext="' + i + '" class="min-h-[44px] px-3 rounded-xl text-sm font-bold bg-brand-ink text-white">Gia hạn</button>' +
+        '<button type="button" data-billadd="' + i + '" class="min-h-[44px] px-3 rounded-xl text-sm font-bold border border-brand-border">Đơn mới</button>' +
+        '<button type="button" data-billextra="' + i + '" class="min-h-[40px] px-3 rounded-xl text-xs font-bold border border-brand-border">Dịch vụ extra</button>' +
+        '<button type="button" data-billoff="' + i + '" class="min-h-[40px] px-3 rounded-xl text-xs font-bold bg-stone-100 text-brand-muted">Đã có đơn / bỏ qua</button></div>'
+      : '<div class="grid grid-cols-2 gap-2"><button type="button" data-billadd="' + i + '" class="min-h-[44px] px-3 rounded-xl text-sm font-bold bg-brand-ink text-white">Lên đơn</button>' +
+        '<button type="button" data-billextra="' + i + '" class="min-h-[44px] px-3 rounded-xl text-sm font-bold border border-brand-border">Dịch vụ extra</button>' +
+        '<button type="button" data-billoff="' + i + '" class="col-span-2 min-h-[40px] px-3 rounded-xl text-xs font-bold bg-stone-100 text-brand-muted">Đã có đơn / bỏ qua</button></div>') + '</div>';
+}
+function renderBills() {
+  const list = missingBills(), card = document.getElementById('ops-bill-card');
+  state.billGroups = list;
+  card.classList.toggle('hidden', !list.length);
+  if (!list.length && state.opsPanel === 'bill') state.opsPanel = '';
+  document.getElementById('ops-bill-count').textContent = list.length + ' khách';
+  document.getElementById('ops-bill-box').classList.toggle('hidden', state.opsPanel !== 'bill');
+  document.getElementById('ops-bill-list').innerHTML = list.map(billRowHtml).join('');
+}
+async function onBillClick(ev) {
+  const t = ev.target.closest('[data-billext],[data-billadd],[data-billextra],[data-billoff]');
+  if (!t) return;
+  if (t.hasAttribute('data-billextra')) { // khôi phục thẻ, pin, film... không phải đơn thuê máy
+    const x = state.billGroups[Number(t.getAttribute('data-billextra'))], b = x && x.list[x.list.length - 1];
+    if (!b) return;
+    document.getElementById('tab-report').click();
+    state.reportMonth = billDay(b).slice(0, 7);
+    renderReport();
+    const name = document.getElementById('extra-name-input');
+    name.value = 'Khôi phục thẻ' + (x.ten ? ' - ' + x.ten : '');
+    document.getElementById('extra-amount-input').value = b.tien ? fmtNumberDot(b.tien) : '';
+    state.extraBill = { ids: x.ids, ten: x.ten, tien: b.tien };
+    name.scrollIntoView({ block: 'center' });
+    showToast('Coi lại tên dịch vụ với số tiền rồi bấm Thêm nha.');
+    return;
+  }
+  const ext = t.hasAttribute('data-billext'), add = ext || t.hasAttribute('data-billadd');
+  const g = state.billGroups[Number(t.getAttribute(ext ? 'data-billext' : add ? 'data-billadd' : 'data-billoff'))];
+  if (!g) return;
+  if (add) {
+    const f = ext ? g.from : null; // gia hạn: cùng máy, nối tiếp giờ trả của đơn cũ
+    if (f) {
+      const next = new Date(f.endDate + 'T12:00:00');
+      next.setDate(next.getDate() + 1);
+      openBookingModal({ startDate: f.endDate, startTime: f.endTime, endDate: toDateStr(next), endTime: f.endTime });
+      setSelectValue(document.getElementById('bk-body'), f.body || 'Không body');
+      setSelectValue(document.getElementById('bk-lens'), f.lens || 'Không lấy lens');
+      document.getElementById('bk-note').value = EXT_TAG;
+      recalcBookingModal();
+      updateConflictWarning();
+    } else openBookingModal({});
+    document.getElementById('bk-customer-name').value = g.ten || '';
+    document.getElementById('bk-customer-phone').value = g.sdt.length ? '0' + g.sdt[0] : '';
+    updateWatchWarning();
+    if (f) showToast('Nối tiếp đơn cũ. Coi lại ngày trả và tiền rồi lưu nha.');
+    return;
+  }
+  t.disabled = true;
+  if (!await dismissBills(g.ids)) t.disabled = false;
+}
+async function dismissBills(ids) {
+  try {
+    await postToSheet({ action: 'tat_nhac', ids: ids });
+    state.bills.bill.forEach(function (b) { if (ids.indexOf(b.id) >= 0) b.tat = 1; });
+    lsSet(STORAGE_BILL, state.bills);
+    renderDailyOps();
+    return true;
+  } catch (e) { showToast('❌ Chưa tắt được nhắc, thử lại nha.', true); return false; }
+}
+
 // ===== THÔNG BÁO ĐƠN WEB, KỂ CẢ KHI ĐÓNG APP =====
 // LichWeb gửi thông báo rỗng, sw.js hiện câu chữ. Không có thông tin khách nào đi qua Apple hay Google.
 const pushState = { key: '', api: '', on: false, busy: false };
@@ -1327,6 +1508,7 @@ async function syncFromSheet(showAlertModal, quiet) {
     }
     state.prices = Array.isArray(data.prices) ? data.prices : [];
     if (Array.isArray(data.khachLuuY)) { state.watchList = data.khachLuuY; lsSet(STORAGE_WATCH, state.watchList); updateWatchWarning(); }
+    if (data.nhacBill && Array.isArray(data.nhacBill.bill)) { state.bills = data.nhacBill; lsSet(STORAGE_BILL, state.bills); }
     if (data.extras && typeof data.extras === 'object') { state.extrasByMonth = mergeMoneyLists(data.extras, state.extrasByMonth); lsSet(STORAGE_EXTRAS, state.extrasByMonth); }
     if (data.costs && typeof data.costs === 'object') { state.costsByMonth = mergeMoneyLists(data.costs, state.costsByMonth); lsSet(STORAGE_COSTS, state.costsByMonth); }
     state.updatedAt = new Date().toISOString();
@@ -1370,15 +1552,70 @@ function devicePrefill(name) {
 }
 
 // Một dòng đơn dùng chung cho mọi danh sách. Bấm vào thân dòng để mở sửa đơn.
+// Đơn gia hạn dễ dính lừa đảo nên gắn thẻ trong ghi chú, Sheet và mọi máy đều thấy. Biên nhận gửi khách không in ghi chú.
+const EXT_TAG = '[GIA HẠN, CẦN THEO DÕI ĐẶC BIỆT]';
+function isExtension(r) { return String(r.note || '').normalize('NFC').indexOf(EXT_TAG) >= 0; }
+function noteNoExt(r) { return String(r.note || '').normalize('NFC').split(EXT_TAG).join(' ').replace(/\s+/g, ' ').trim(); }
+function returnBtnHtml(r) {
+  const done = !!state.returnedOrders[rentalKey(r)];
+  return '<div class="shrink-0 text-right space-y-1">' + (isOverdue(r) ? '<div class="text-[10px] font-extrabold text-brand-bad">TRỄ</div>' : '') +
+    '<button type="button" data-returned-idx="' + state.rentals.indexOf(r) + '" class="px-2 py-1.5 rounded-lg text-[11px] font-bold ' + (done ? 'bg-stone-100 text-brand-muted">✓ Đã nhận máy' : 'bg-brand-ok text-white">Nhận máy') + '</button></div>';
+}
+function renderExtensions() {
+  const list = state.rentals.filter(function (r) { return isExtension(r) && !isCancelled(r) && !/^done$/i.test(r.status || '') && !state.returnedOrders[rentalKey(r)]; })
+    .sort(function (a, b) { return (a.endDate + a.endTime).localeCompare(b.endDate + b.endTime); });
+  const late = list.filter(isOverdue).length;
+  document.getElementById('ops-ext-card').classList.toggle('hidden', !list.length);
+  if (!list.length && state.opsPanel === 'ext') state.opsPanel = '';
+  document.getElementById('ops-ext-count').textContent = list.length + ' đơn';
+  document.getElementById('ops-ext-sub').textContent = late ? late + ' đơn đã trễ giờ trả' : 'Cần theo dõi đặc biệt tới khi trả máy';
+  document.getElementById('ops-ext-box').classList.toggle('hidden', state.opsPanel !== 'ext');
+  document.getElementById('ops-ext-list').innerHTML = list.map(function (r) { return orderRowHtml(r, returnBtnHtml(r)); }).join('');
+}
+// Trễ trên 1 tiếng mới tính (quy định của tiệm); đơn cũ đã có đơn gia hạn nối tiếp thì không phải trễ
+function isLateReturn(r) {
+  const end = parseDT(r.endDate, r.endTime, '23:59');
+  if (!end || Date.now() - end.getTime() < 3600000) return false;
+  return !state.rentals.some(function (x) { return x !== r && isExtension(x) && !isCancelled(x) && phoneKey(x.customerPhone) === phoneKey(r.customerPhone) && foldText(x.customerName) === foldText(r.customerName) && x.startDate === r.endDate && x.startTime === r.endTime; });
+}
+// Trả máy xong thì hỏi đơn gia hạn hoặc đơn trả trễ: có đưa khách vào tab KHÁCH LƯU Ý không
+function askWatch(r, late) {
+  if (!late && !isExtension(r)) return;
+  const old = findWatch(r.customerName, r.customerPhone);
+  if (old && old.byPhone) return; // đã có trong danh sách rồi
+  state.watchAsk = { name: r.customerName || '', phone: r.customerPhone || '', late: late };
+  document.getElementById('watch-ask-late').classList.toggle('hidden', !late);
+  document.getElementById('watch-ask-late').textContent = late ? 'Hẹn trả ' + r.endTime + ' ngày ' + fmtDateVN(r.endDate).slice(0, 5) + ', giờ đã trễ. Bấm Có thì lần sau lên đơn app sẽ báo khách hay trả trễ.' : '';
+  document.getElementById('watch-ask-who').textContent = [r.customerName, r.customerPhone].filter(Boolean).join(' · ');
+  document.getElementById('watch-ask-reason').value = '';
+  openModal('modal-watch-ask');
+}
+async function saveWatch() {
+  const btn = document.getElementById('watch-ask-yes'), who = state.watchAsk;
+  if (!who || btn.disabled) return;
+  const typed = document.getElementById('watch-ask-reason').value.trim();
+  const reason = who.late ? ['Hay trả trễ', typed].filter(Boolean).join(', ') : typed || 'Khách gia hạn, Lan thấy cần chú ý';
+  btn.disabled = true; btn.textContent = 'Đang lưu...';
+  try {
+    await postToSheet({ action: 'them_luu_y', name: who.name, phone: who.phone, reason: reason });
+    state.watchList = (Array.isArray(state.watchList) ? state.watchList : []).concat({ date: toDateStr(new Date()), name: who.name, phone: who.phone, link: '', level: 'Cẩn thận', reason: reason });
+    lsSet(STORAGE_WATCH, state.watchList);
+    state.watchAsk = null;
+    closeModal('modal-watch-ask');
+    showToast('✅ Đã thêm vào khách lưu ý.');
+  } catch (e) { showToast('❌ Chưa lưu được vào Sheet, bấm Có lần nữa nha.', true); }
+  btn.disabled = false; btn.textContent = 'Có, lưu lại';
+}
 function orderRowHtml(r, actionHtml) {
   const cust = [r.customerName, r.customerPhone].filter(Boolean).join(' · ') || 'Khách hàng';
   const gear = [r.body, r.lens, r.acc1, r.acc2].filter(Boolean).join(' + ');
   return '<div class="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-brand-border">' +
     '<button type="button" data-order-idx="' + state.rentals.indexOf(r) + '" class="flex-1 min-w-0 text-left space-y-0.5">' +
     '<div class="font-bold text-xs">' + esc(cust) + (r._local ? ' <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9px] font-bold">' + (r._local === 'delete' ? 'Chờ xóa' : 'Chưa lên Sheet') + '</span>' : '') + '</div>' +
+    (isExtension(r) ? '<div><span class="inline-block px-1.5 py-0.5 rounded bg-red-100 border border-red-200 text-red-700 text-[10px] font-bold">⚠️ Gia hạn, cần theo dõi đặc biệt</span></div>' : '') +
     '<div class="text-[11px] font-semibold">' + esc(gear) + '</div>' +
     '<div class="text-[11px] text-brand-muted tabular-nums">' + esc(fmtDateVN(r.startDate) + ' ' + (r.startTime || '') + ' → ' + fmtDateVN(r.endDate) + ' ' + (r.endTime || '')) + '</div>' +
-    '<div class="text-[11px] text-brand-muted">' + esc([r.status, fmtMoney(r.total), /\[WEB /.test(r.note || '') ? [isWebWaiting(r) ? 'Web, chờ xác nhận tiền' : 'Đơn từ web'].concat(webReminders(r)).join(' · ') : r.note].filter(Boolean).join(' · ')) + '</div>' +
+    '<div class="text-[11px] text-brand-muted">' + esc([r.status, fmtMoney(r.total), /\[WEB /.test(r.note || '') ? [isWebWaiting(r) ? 'Web, chờ xác nhận tiền' : 'Đơn từ web'].concat(webReminders(r)).join(' · ') : noteNoExt(r)].filter(Boolean).join(' · ')) + '</div>' +
     '</button>' + (actionHtml || '') + '</div>';
 }
 function showDeviceOrders(name, orders, range) {
@@ -1554,6 +1791,8 @@ function renderDailyOps() {
   const active = state.rentals.filter(function (r) { return !isCancelled(r); });
   const isPending = function (r) { return !isRefunded(r); };
 
+  renderBills();
+  renderExtensions();
   const webList = active.filter(isWebWaiting).sort(function (a, b) { return (a.startDate + a.startTime).localeCompare(b.startDate + b.startTime); });
   const departList = active.filter(function (r) { return r.startDate === selectedDate && !isWebWaiting(r); });
   const returnList = active.filter(function (r) { return r.endDate === selectedDate && !isWebWaiting(r); });
@@ -1604,9 +1843,7 @@ function renderDailyOps() {
     document.getElementById('ops-orders-box-list').innerHTML = list.map(function (r) {
       if (!isReturn) return departRowHtml(r);
       if (/^done$/i.test(r.status || '')) return orderRowHtml(r);
-      const done = !!state.returnedOrders[rentalKey(r)];
-      return orderRowHtml(r, '<div class="shrink-0 text-right space-y-1">' + (isOverdue(r) ? '<div class="text-[10px] font-extrabold text-brand-bad">TRỄ</div>' : '') +
-        '<button type="button" data-returned-idx="' + state.rentals.indexOf(r) + '" class="px-2 py-1.5 rounded-lg text-[11px] font-bold ' + (done ? 'bg-stone-100 text-brand-muted">✓ Đã nhận máy' : 'bg-brand-ok text-white">Nhận máy') + '</button></div>');
+      return orderRowHtml(r, returnBtnHtml(r));
     }).join('') || empty;
   }
   if (state.opsPanel === 'refund') {
@@ -1817,7 +2054,7 @@ function findWatch(name, phone) {
   return best;
 }
 function watchText(h) {
-  return (h.byPhone ? (h.block ? '⛔ KHÔNG CHO THUÊ' : '⚠️ Khách cần cẩn thận') : '⚠️ Trùng tên với khách lưu ý, kiểm tra lại SĐT') +
+  return (h.byPhone ? (h.block ? '⛔ KHÔNG CHO THUÊ' : /trả trễ/i.test(String(h.w.reason || '').normalize('NFC')) ? '⚠️ Khách hay trả trễ' : '⚠️ Khách cần cẩn thận') : '⚠️ Trùng tên với khách lưu ý, kiểm tra lại SĐT') +
     ': ' + [h.w.name, h.w.phone].filter(Boolean).join(' · ') + '. Lý do: ' + (h.w.reason || 'chưa ghi') + (h.w.date ? ' (ghi ngày ' + fmtDateVN(h.w.date) + ')' : '');
 }
 function watchClass(h) { return h.byPhone && h.block ? 'bg-brand-badSoft border-red-200 text-brand-bad' : 'bg-amber-50 border-amber-200 text-amber-900'; }
@@ -2362,9 +2599,11 @@ function bindEvents() {
     if (!r) return;
     if (kind === 'returned') {
       const key = rentalKey(r);
+      const late = !state.returnedOrders[key] && isOverdue(r) && isLateReturn(r);
       if (state.returnedOrders[key]) delete state.returnedOrders[key]; else state.returnedOrders[key] = true;
       lsSet(STORAGE_RETURNED, state.returnedOrders);
       renderDailyOps();
+      if (state.returnedOrders[key]) askWatch(r, late);
       return;
     }
     // Đã hoàn cọc / đã thu đủ: ghi thẻ vào ghi chú để Sheet và các máy khác cùng thấy
@@ -2381,7 +2620,11 @@ function bindEvents() {
     renderAll();
     if (saveSnapshot()) autoPush();
   });
-  [['ops-web-card', 'web'], ['ops-depart-card', 'depart'], ['ops-return-card', 'return'], ['ops-refund-card', 'refund']].forEach(function (x) {
+  document.getElementById('ops-bill-list').addEventListener('click', onBillClick);
+  document.getElementById('ops-bill-box-close').addEventListener('click', function () { state.opsPanel = ''; renderDailyOps(); });
+  document.getElementById('ops-ext-box-close').addEventListener('click', function () { state.opsPanel = ''; renderDailyOps(); });
+  document.getElementById('watch-ask-yes').addEventListener('click', saveWatch);
+  [['ops-ext-card', 'ext'], ['ops-bill-card', 'bill'], ['ops-web-card', 'web'], ['ops-depart-card', 'depart'], ['ops-return-card', 'return'], ['ops-refund-card', 'refund']].forEach(function (x) {
     document.getElementById(x[0]).addEventListener('click', function () {
       state.opsPanel = state.opsPanel === x[1] ? '' : x[1];
       renderDailyOps();
@@ -2635,6 +2878,8 @@ function bindEvents() {
     document.getElementById('extra-amount-input').value = '';
     renderReport();
     autoPush();
+    const eb = state.extraBill; // khoản này ghi từ ô nhắc bill thì tắt nhắc luôn
+    if (eb && (amount === eb.tien || (eb.ten && foldText(name).indexOf(foldText(eb.ten)) >= 0))) { state.extraBill = null; dismissBills(eb.ids); }
   });
   document.getElementById('btn-add-cost').addEventListener('click', function () {
     const name = document.getElementById('cost-name-input').value.trim();
