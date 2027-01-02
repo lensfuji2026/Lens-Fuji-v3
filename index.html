@@ -553,6 +553,8 @@
           </div>
         </div>
 
+        <div id="bk-watch-warn" class="hidden p-2.5 rounded-xl border text-xs font-semibold"></div>
+
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block text-[10px] font-semibold text-brand-muted mb-1">Trạng thái</label>
@@ -700,6 +702,7 @@ const STORAGE_REFUNDED = 'lensFujiRefundedDeposits';
 const STORAGE_RETURNED = 'lensFujiReturnedOrders';
 const STORAGE_PUSH = 'lensFujiPush';
 const STORAGE_OPTIONS = 'lensFujiSheetOptions';
+const STORAGE_WATCH = 'lensFujiWatchList';
 const KIT_NAME = 'KIT KÈM THEO MÁY';
 
 function lsGet(key, fallback) {
@@ -748,6 +751,7 @@ const state = {
   refundedDeposits: lsGet(STORAGE_REFUNDED, {}),
   returnedOrders: lsGet(STORAGE_RETURNED, {}),
   options: lsGet(STORAGE_OPTIONS, {}),
+  watchList: lsGet(STORAGE_WATCH, []),
   syncing: false,
   syncAgain: false,
   ordersContext: null,
@@ -1059,7 +1063,9 @@ function webRowHtml(r) {
   const w = webInfo(r), idx = state.rentals.indexOf(r), total = Number(r.total) || 0;
   const gear = [r.body, r.lens, r.acc1, r.acc2].filter(Boolean).join(' + ');
   const late = parseDT(r.startDate, r.startTime, '00:00') < new Date();
+  const watch = findWatch(r.customerName, r.customerPhone);
   return '<div class="p-3 rounded-xl bg-white border border-brand-border space-y-2">' +
+    (watch ? '<div class="p-2.5 rounded-xl border text-xs font-semibold ' + watchClass(watch) + '">' + esc(watchText(watch)) + '</div>' : '') +
     '<button type="button" data-order-idx="' + idx + '" class="block w-full text-left space-y-0.5">' +
     '<div class="font-bold text-sm">' + esc(r.customerName || 'Khách web') + (w.regular ? ' <span class="px-1.5 py-0.5 rounded bg-brand-okSoft text-brand-ok text-[10px] font-bold">Khách quen</span>' : '') + (r._local ? ' <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">Chưa lên Sheet</span>' : '') + '</div>' +
     '<div class="text-xs text-brand-muted tabular-nums">' + esc(r.customerPhone || '') + '</div>' +
@@ -1320,6 +1326,7 @@ async function syncFromSheet(showAlertModal, quiet) {
       state.editingRental = same.find(function (r) { return r.row === rowNo; }) || same[0] || state.editingRental;
     }
     state.prices = Array.isArray(data.prices) ? data.prices : [];
+    if (Array.isArray(data.khachLuuY)) { state.watchList = data.khachLuuY; lsSet(STORAGE_WATCH, state.watchList); updateWatchWarning(); }
     if (data.extras && typeof data.extras === 'object') { state.extrasByMonth = mergeMoneyLists(data.extras, state.extrasByMonth); lsSet(STORAGE_EXTRAS, state.extrasByMonth); }
     if (data.costs && typeof data.costs === 'object') { state.costsByMonth = mergeMoneyLists(data.costs, state.costsByMonth); lsSet(STORAGE_COSTS, state.costsByMonth); }
     state.updatedAt = new Date().toISOString();
@@ -1792,6 +1799,34 @@ function findCustomers(nameInput, phoneInput, byPhone) {
   }).filter(function (p) { return p.score && !p.filled; })
     .sort(function (a, b) { return b.score - a.score || (b.last > a.last ? 1 : -1); }).slice(0, 4);
 }
+// Khách lưu ý: đọc từ tab KHÁCH LƯU Ý trên Sheet. Trùng SĐT là chắc, chỉ trùng tên thì nhắc kiểm tra lại.
+function phoneKey(v) { return String(v || '').replace(/\D/g, '').replace(/^(00)?84(?=\d{9}$)/, '').replace(/^0+/, ''); }
+function findWatch(name, phone) {
+  const d = phoneKey(phone), q = foldText(name);
+  let best = null;
+  (Array.isArray(state.watchList) ? state.watchList : []).forEach(function (w) {
+    const wd = phoneKey(w.phone);
+    const byPhone = d.length >= 9 && wd === d;
+    // Hai bên đều có SĐT mà khác nhau thì là người khác trùng tên
+    const byName = !byPhone && !!q && foldText(w.name) === q && !(wd.length >= 9 && d.length >= 9);
+    if (!byPhone && !byName) return;
+    const block = /không/i.test(String(w.level || '').normalize('NFC'));
+    const hit = { w: w, byPhone: byPhone, block: block, score: (byPhone ? 2 : 0) + (block ? 1 : 0) };
+    if (!best || hit.score > best.score) best = hit;
+  });
+  return best;
+}
+function watchText(h) {
+  return (h.byPhone ? (h.block ? '⛔ KHÔNG CHO THUÊ' : '⚠️ Khách cần cẩn thận') : '⚠️ Trùng tên với khách lưu ý, kiểm tra lại SĐT') +
+    ': ' + [h.w.name, h.w.phone].filter(Boolean).join(' · ') + '. Lý do: ' + (h.w.reason || 'chưa ghi') + (h.w.date ? ' (ghi ngày ' + fmtDateVN(h.w.date) + ')' : '');
+}
+function watchClass(h) { return h.byPhone && h.block ? 'bg-brand-badSoft border-red-200 text-brand-bad' : 'bg-amber-50 border-amber-200 text-amber-900'; }
+function bookingWatch() { return findWatch(document.getElementById('bk-customer-name').value, document.getElementById('bk-customer-phone').value); }
+function updateWatchWarning() {
+  const el = document.getElementById('bk-watch-warn'), h = bookingWatch();
+  el.className = (h ? watchClass(h) : 'hidden') + ' p-2.5 rounded-xl border text-xs font-semibold';
+  el.textContent = h ? watchText(h) : '';
+}
 function hideCustomerSuggest() {
   const box = document.getElementById('bk-customer-suggest');
   box.classList.add('hidden');
@@ -1875,6 +1910,7 @@ function openBookingModal(prefill) {
   }
   setPayField(document.getElementById('bk-status').value, state.editingRental ? state.editingRental.note : '');
   updateConflictWarning();
+  updateWatchWarning();
   updateHoldRemain();
   openModal('modal-booking');
 }
@@ -2078,6 +2114,8 @@ async function submitBooking() {
   if (secType === 'cash' && !dep.cash) return showToast('Nhập số tiền cọc thế chân.', true);
   if (secType === 'item' && !dep.item) return showToast('Ghi rõ khách cọc thiết bị gì.', true);
   if (bookingConflicts().length && !confirm(document.getElementById('bk-conflict-warn').textContent + '\n\nVẫn lưu đơn này?')) return;
+  const watch = bookingWatch();
+  if (!editing && watch && watch.byPhone && watch.block && !confirm(watchText(watch) + '\n\nVẫn lưu đơn này?')) return;
   let noteText = buildNote(dep);
   if (editing) {
     const old = parseNote(editing.note);
@@ -2521,6 +2559,7 @@ function bindEvents() {
       const phone = b.getAttribute('data-cust-phone');
       if (phone) document.getElementById('bk-customer-phone').value = phone;
       checkCtv(); // khách CTV thì tính lại giá 85%
+      updateWatchWarning();
     }
     hideCustomerSuggest();
   });
@@ -2530,6 +2569,7 @@ function bindEvents() {
     if (now !== shown) syncManualTotal();
   };
   document.getElementById('bk-customer-name').addEventListener('input', checkCtv);
+  ['bk-customer-name', 'bk-customer-phone'].forEach(function (id) { document.getElementById(id).addEventListener('input', updateWatchWarning); });
   document.getElementById('bk-price-body').addEventListener('input', syncManualTotal);
   document.getElementById('bk-price-lens').addEventListener('input', syncManualTotal);
   document.getElementById('bk-total').addEventListener('input', function () {
