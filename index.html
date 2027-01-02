@@ -1962,7 +1962,7 @@ function showReceiptModal(r) {
     'Nhận: ' + fmtDateVN(r.startDate) + ' ' + r.startTime + ' (' + r.pickupPlace + ')',
     'Trả: ' + fmtDateVN(r.endDate) + ' ' + r.endTime + ' (' + r.returnPlace + ')',
     'Tổng: ' + totalTxt
-  ].concat(money.map(function (x) { return x[0] + ': ' + x[1]; }), 'Vui lòng mang theo CCCD khi nhận thiết bị. Cảm ơn bạn!').filter(Boolean).join('\n');
+  ].concat(money.map(function (x) { return x[0] + ': ' + x[1]; }), 'Vui lòng mang theo VNeID hoặc CCCD khi nhận thiết bị. Cảm ơn bạn đã tin tưởng Lens Fuji 🤎').filter(Boolean).join('\n');
   const at = function (d, t, place) { return [fmtDateVN(d), t].filter(Boolean).join(' ') + (place ? '\n' + place : ''); };
   const rows = [['Khách', cust]];
   if (r.customerPhone) rows.push(['SĐT', r.customerPhone]);
@@ -2044,8 +2044,8 @@ async function drawReceipt(rows, total, money) {
   x.textAlign = 'right'; x.fillStyle = '#A64F14'; F(800, 46); x.fillText(total, W - P, y + 3); y += 62;
   draw(M);
   line(H - 158);
-  x.textAlign = 'center'; x.fillStyle = '#1D0E0D'; F(700, 27); x.fillText('Vui lòng mang theo CCCD khi nhận thiết bị', W / 2, H - 100);
-  x.fillStyle = '#6B5A4E'; F(400, 25); x.fillText('Cảm ơn bạn đã tin tưởng Lens Fuji', W / 2, H - 58);
+  x.textAlign = 'center'; x.fillStyle = '#1D0E0D'; F(700, 27); x.fillText('Vui lòng mang theo VNeID hoặc CCCD khi nhận thiết bị', W / 2, H - 100);
+  x.fillStyle = '#6B5A4E'; F(400, 25); x.fillText('Cảm ơn bạn đã tin tưởng Lens Fuji 🤎', W / 2, H - 58);
   return cv;
 }
 
