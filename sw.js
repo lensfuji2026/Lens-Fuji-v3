@@ -1,7 +1,7 @@
 // Lens Fuji: giúp app mở được khi mất mạng.
 // Có mạng thì luôn lấy bản mới nhất; mất mạng mới dùng bản đã lưu.
 // Không lưu dữ liệu Google Sheet (đơn hàng) ở đây.
-const CACHE = 'lensfuji-app-4';
+const CACHE = 'lensfuji-app-5';
 const CDN = 'https://cdn.tailwindcss.com/';
 const FONT_CSS = 'https://fonts.googleapis.com';
 const FONT_FILE = 'https://fonts.gstatic.com';
@@ -65,4 +65,26 @@ self.addEventListener('fetch', (e) => {
   }
   const name = url.pathname.slice(base.pathname.length);
   if (FILES.includes(name)) e.respondWith(networkFirst(req, name, 3000));
+});
+
+// ===== Thông báo đơn web =====
+// Tin gửi tới không có nội dung, câu chữ nằm ở đây nên không lộ thông tin khách.
+self.addEventListener('push', (e) => {
+  // app đang mở thì báo lấy đơn về liền, khỏi chờ tới lượt
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((ds) => ds.forEach((d) => d.postMessage('lay-don'))).catch(() => {}));
+  e.waitUntil(self.registration.showNotification('Có khách đặt lịch trên web', {
+    body: 'Mở app coi tiền vào chưa rồi xác nhận đơn nha.',
+    icon: 'icon-192.png', badge: 'icon-192.png', tag: 'don-web', renotify: true
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const app = all.find((c) => c.url.startsWith(self.registration.scope));
+    if (!app) return self.clients.openWindow('./#don-web');
+    await app.focus();
+    app.postMessage('don-web');
+  })());
 });

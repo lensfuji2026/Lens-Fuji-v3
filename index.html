@@ -215,6 +215,10 @@
           </div>
           <div id="ops-web-list" class="space-y-2"></div>
         </div>
+        <div id="push-row" class="hidden flex items-center justify-between gap-3 px-3 py-2 rounded-xl border border-brand-border">
+          <span id="push-text" class="text-[11px] text-brand-muted"></span>
+          <button type="button" id="push-btn" class="shrink-0 min-h-[36px] px-3 rounded-lg text-xs font-bold bg-brand-ink text-white"></button>
+        </div>
         <div id="ops-orders-box" class="hidden p-3 rounded-xl bg-stone-50 border border-brand-border space-y-1.5">
           <div class="flex items-center justify-between text-xs font-bold text-brand-ink">
             <span id="ops-orders-box-title">Chi tiết đơn</span>
@@ -694,6 +698,7 @@ const STORAGE_EXTRAS = 'lensFujiExtrasByMonth';
 const STORAGE_COSTS = 'lensFujiCostsByMonth';
 const STORAGE_REFUNDED = 'lensFujiRefundedDeposits';
 const STORAGE_RETURNED = 'lensFujiReturnedOrders';
+const STORAGE_PUSH = 'lensFujiPush';
 const STORAGE_OPTIONS = 'lensFujiSheetOptions';
 const KIT_NAME = 'KIT KÈM THEO MÁY';
 
@@ -1084,6 +1089,67 @@ function confirmWebPayment(r) {
   if (saveSnapshot()) autoPush();
 }
 
+// ===== THÔNG BÁO ĐƠN WEB, KỂ CẢ KHI ĐÓNG APP =====
+// LichWeb gửi thông báo rỗng, sw.js hiện câu chữ. Không có thông tin khách nào đi qua Apple hay Google.
+const pushState = { key: '', api: '', on: false, busy: false };
+function pushReady() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function isStandalone() { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; }
+function renderPush() {
+  const row = document.getElementById('push-row'), text = document.getElementById('push-text'), btn = document.getElementById('push-btn');
+  row.classList.toggle('hidden', !pushState.key); // sheet chưa gắn phần đơn web thì không hiện
+  if (!pushState.key) return;
+  btn.disabled = pushState.busy;
+  btn.classList.toggle('hidden', !pushReady() || Notification.permission === 'denied');
+  if (!pushReady()) text.textContent = isStandalone() ? 'Máy này chưa hỗ trợ thông báo, cập nhật iOS hoặc trình duyệt giúp nhé.' : 'Muốn nhận thông báo đơn web: thêm app vào màn hình chính rồi mở từ đó.';
+  else if (Notification.permission === 'denied') text.textContent = 'Thông báo đang bị chặn. Mở Cài đặt của máy, cho phép Lens Fuji gửi thông báo.';
+  else if (pushState.on) { text.textContent = '🔔 Có đơn web là máy này báo, kể cả khi đóng app.'; btn.textContent = pushState.busy ? 'Đang gửi...' : 'Gửi thử'; }
+  else { text.textContent = '🔕 Máy này chưa bật thông báo đơn web.'; btn.textContent = pushState.busy ? 'Đang bật...' : 'Bật thông báo'; }
+}
+function pushKeyBytes(s) { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, function (c) { return c.charCodeAt(0); }); }
+async function pushSubscribe(test) {
+  const reg = await navigator.serviceWorker.ready, saved = lsGet(STORAGE_PUSH, {}) || {};
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && saved.key !== pushState.key) { await sub.unsubscribe(); sub = null; } // đổi sang Sheet khác thì khoá ký cũng khác
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes(pushState.key) });
+  const res = test || sub.endpoint !== saved.link || saved.key !== pushState.key ? await postToSheet({ action: 'tb_bat', link: sub.endpoint, cu: saved.link || '', thu: !!test }) : null;
+  lsSet(STORAGE_PUSH, { key: pushState.key, link: sub.endpoint });
+  pushState.on = true;
+  return res;
+}
+// Hỏi Sheet xem có phần thông báo không, một lần cho mỗi link /exec
+async function checkPush() {
+  const api = apiConfig();
+  if (!api.url || !api.key || pushState.api === api.url) return;
+  pushState.api = api.url; pushState.key = ''; pushState.on = false;
+  try { pushState.key = (await postToSheet({ action: 'tb_khoa' })).khoa || ''; }
+  catch (err) { if (err instanceof TypeError) pushState.api = ''; } // mất mạng thì lần sau hỏi lại
+  renderPush();
+  if (!pushState.key || !pushReady() || Notification.permission !== 'granted' || !(lsGet(STORAGE_PUSH, {}) || {}).link) return;
+  try { await pushSubscribe(false); } catch (err) { /* hiện nút để bật lại */ }
+  renderPush();
+}
+async function onPushButton() {
+  if (pushState.busy) return;
+  pushState.busy = true;
+  try {
+    const perm = await Notification.requestPermission(); // phải gọi ngay lúc bấm, iPhone mới cho hỏi
+    renderPush();
+    if (perm !== 'granted') return showToast('Chưa bật được vì máy chưa cho phép thông báo.', true);
+    const res = await pushSubscribe(true);
+    showToast(res && res.daGui ? '🔔 Đã bật. Vài giây nữa máy hiện một thông báo thử.' : 'Đã bật nhưng chưa gửi thử được, bấm Gửi thử lại giúp nhé.', !(res && res.daGui));
+  } catch (err) {
+    showToast('❌ Chưa bật được thông báo: ' + (err.message || err), true);
+  } finally { pushState.busy = false; renderPush(); }
+}
+// Bấm vào thông báo thì mở thẳng ô đơn web và lấy đơn mới
+function openWebOrders() {
+  state.opsPanel = 'web';
+  renderDailyOps();
+  document.getElementById('ops-web-card').scrollIntoView({ block: 'center' });
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  lastAutoSync = 0; autoSync();
+}
+
 // Mọi chỉnh sửa đơn đều đi qua đây: nhớ bản gốc để đẩy đúng phần thay đổi lên Sheet
 function applyEdit(r, patch) {
   if (!r._local) { r._orig = Object.assign({}, r); r._local = 'edit'; }
@@ -1258,6 +1324,7 @@ async function syncFromSheet(showAlertModal, quiet) {
     if (data.costs && typeof data.costs === 'object') { state.costsByMonth = mergeMoneyLists(data.costs, state.costsByMonth); lsSet(STORAGE_COSTS, state.costsByMonth); }
     state.updatedAt = new Date().toISOString();
     state.isLive = true;
+    checkPush();
     saveSnapshot();
     rebuildDevices();
     renderAll();
@@ -1284,7 +1351,7 @@ async function syncFromSheet(showAlertModal, quiet) {
 let lastAutoSync = 0;
 function autoSync() {
   const api = apiConfig();
-  if (!api.url || !api.key || Date.now() - lastAutoSync < 60000) return;
+  if (!api.url || !api.key || Date.now() - lastAutoSync < 25000) return;
   lastAutoSync = Date.now();
   syncFromSheet(true, true);
 }
@@ -2282,6 +2349,8 @@ function bindEvents() {
       renderDailyOps();
     });
   });
+  document.getElementById('push-btn').addEventListener('click', onPushButton);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data === 'don-web') openWebOrders(); else if (e.data === 'lay-don') { lastAutoSync = 0; autoSync(); } });
   document.getElementById('ops-web-box-close').addEventListener('click', function () { state.opsPanel = ''; renderDailyOps(); });
   document.getElementById('ops-orders-box-close').addEventListener('click', function () { state.opsPanel = ''; renderDailyOps(); });
   document.getElementById('modal-orders-new').addEventListener('click', function () {
@@ -2586,9 +2655,9 @@ function init() {
   rebuildDevices();
   bindEvents();
   renderAll();
-  autoSync();
+  if (location.hash === '#don-web') openWebOrders(); else autoSync();
   document.addEventListener('visibilitychange', function () { if (!document.hidden) autoSync(); });
-  setInterval(function () { if (!document.hidden && !state.syncing) autoSync(); }, 120000); // app đang mở thì 2 phút tự lấy đơn mới một lần
+  setInterval(function () { if (!document.hidden && !state.syncing) autoSync(); }, 30000); // app đang mở thì 30 giây tự lấy đơn mới một lần
   window.addEventListener('pageshow', autoSync);
   window.addEventListener('online', function () { lastAutoSync = 0; autoSync(); });
 }
