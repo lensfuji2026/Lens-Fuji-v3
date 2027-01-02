@@ -21,10 +21,10 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 header .w{display:flex;align-items:center;gap:14px;height:60px}header img{height:38px;width:auto}
 header nav{margin-left:auto;display:flex;gap:4px;margin-right:-8px}header nav a{color:var(--ink);text-decoration:none;padding:10px 8px;min-height:44px;font-size:15px;white-space:nowrap}header nav a:hover{color:var(--o)}
 /* đầu trang: ảnh bìa fanpage Lens, hiện tối đa 520px để nét trên màn retina */
-.ud{display:flex;align-items:center;justify-content:space-evenly;gap:32px;margin:24px 0 0;padding:26px 32px;background:var(--be);color:#3d2a24;border-radius:44px 0 44px 0}.ud p{width:max-content;white-space:nowrap;font-size:18px;line-height:1.45}.hoac{display:block;position:relative;top:-.13em;text-align:center;font:400 27px/.78 Tay,cursive;color:#8a5a3c}.ud .to{font:400 min(6.1vw,72px)/1.15 var(--t);color:#5a4038}
+.ud{display:flex;align-items:center;justify-content:space-evenly;gap:32px;margin:24px 0 0;padding:26px 32px;background:var(--be);color:#3d2a24;border-radius:44px 0 44px 0}.ud p{width:max-content;white-space:nowrap;font-size:18px;line-height:1.45}.ud div{position:relative;z-index:0}.ud div p{text-shadow:.03em 0 var(--be),-.03em 0 var(--be),0 .03em var(--be),0 -.03em var(--be)}.hoac{position:absolute;z-index:-1;left:-.6em;top:50%;transform:translateY(-43%);white-space:nowrap;font:400 50px/1 Hoac,Tay,cursive;color:#c08a35}.ud .to{font:400 min(6.1vw,72px)/1.15 var(--t);color:#5a4038}
 .hero{display:grid;grid-template-columns:1fr minmax(0,520px);gap:64px;align-items:center;padding-block:48px 20px}
 .hero p{margin:24px 0 32px;max-width:32em}
-@font-face{font-family:Tay;src:url(font/tay.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Hoac;src:url(font/hoac-1.woff2) format("woff2");unicode-range:U+20-7E;font-display:swap}@font-face{font-family:Hoac;src:url(font/hoac-2.woff2) format("woff2");unicode-range:U+1EB7;font-display:swap}@font-face{font-family:Tay;src:url(font/tay.woff2) format("woff2");font-display:swap}
 .bia{position:relative;margin:0;padding-bottom:7%;background:#2e170e;overflow:hidden;border-radius:110px 0 110px 0}
 .bia img{display:block;width:100%;height:auto}
 .bia::after{content:"";position:absolute;inset:74% 0 0;background:linear-gradient(#2e170e00,#2e170ecc 52%,#2e170e 74%)}
@@ -252,7 +252,7 @@ const tai=async moi=>{if(!moi&&kho&&Date.now()-khoLuc<3e4)return kho;const c=new
  try{const r=await(await fetch(API+'?action=lich',{signal:c.signal,cache:'no-store'})).json();if(!r.ok||!r.lich)throw 0;kho=r.lich;khoLuc=Date.now();return kho}finally{clearTimeout(h)}};
 // trạng thái một ngày: null là bận, '' là trống, hoặc 'từ 18:00' / 'tới 15:00'
 // hai dòng ưu đãi luôn rộng đúng bằng chữ "Giảm 5% thêm"
-function canUD(){const[t,...d]=$('ud').querySelectorAll('p'),W=t.getBoundingClientRect().width*(innerWidth>760?1:1.2);if(!W)return;d.forEach(e=>e.style.cssText='');const s=parseFloat(getComputedStyle(d[0]).fontSize),c=s*W/Math.max(...d.map(e=>e.getBoundingClientRect().width));d.forEach(e=>{e.style.fontSize=c+'px';$('ud').querySelector('.hoac').style.fontSize=c*1.65+'px';const k=(W-e.getBoundingClientRect().width)/(e.textContent.length-1);e.style.letterSpacing=k+'px';e.style.marginRight=-k+'px'})}
+function canUD(){const[t,...d]=$('ud').querySelectorAll('p'),W=t.getBoundingClientRect().width*(innerWidth>760?1:1.2);if(!W)return;d.forEach(e=>e.style.cssText='');const s=parseFloat(getComputedStyle(d[0]).fontSize),c=s*W/Math.max(...d.map(e=>e.getBoundingClientRect().width));d.forEach(e=>{e.style.fontSize=c+'px';$('ud').querySelector('.hoac').style.fontSize=c*1.9+'px';const k=(W-e.getBoundingClientRect().width)/(e.textContent.length-1);e.style.letterSpacing=k+'px';e.style.marginRight=-k+'px'})}
 document.querySelectorAll('.the').forEach(e=>e.onclick=()=>{const k=e.getAttribute('aria-pressed')!=='true';e.setAttribute('aria-pressed',k);e.querySelector('.m1').setAttribute('aria-hidden',k);e.querySelector('.m2').setAttribute('aria-hidden',!k)});
 document.fonts.ready.then(canUD);document.fonts.addEventListener('loadingdone',canUD);addEventListener('load',canUD);addEventListener('resize',canUD);
 // câu giống nhau ở nhiều màu thì chỉ hiện một lần cho cả nhóm
