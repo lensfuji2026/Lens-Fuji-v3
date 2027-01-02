@@ -182,6 +182,13 @@
           <input type="date" id="ops-date-input" class="h-9 px-2.5 rounded-xl border border-brand-border bg-white text-xs font-semibold tabular-nums" />
         </div>
         <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" id="ops-web-card" class="col-span-3 flex items-center justify-between gap-2 text-left p-3 rounded-xl bg-stone-50 border border-brand-border transition cursor-pointer">
+            <div class="min-w-0">
+              <div class="text-[11px] sm:text-xs font-bold">🌐 Đơn chờ xác nhận từ web</div>
+              <div id="ops-web-sub" class="text-[10px] text-brand-muted">Không có đơn nào đang chờ</div>
+            </div>
+            <div id="ops-web-count" class="shrink-0 text-sm sm:text-base font-extrabold text-brand-muted tabular-nums">0 đơn</div>
+          </button>
           <button type="button" id="ops-depart-card" class="text-left p-3 rounded-xl bg-blue-50/70 border border-blue-200 hover:bg-blue-100/70 transition cursor-pointer">
             <div class="text-[10px] font-semibold text-blue-800">Đơn đi</div>
             <div class="flex items-center flex-wrap gap-1.5 mt-0.5">
@@ -200,6 +207,13 @@
             <div class="text-[10px] font-semibold text-brand-muted">Cọc cần hoàn</div>
             <div id="ops-refund-value" class="text-[11px] sm:text-sm font-extrabold text-brand-muted mt-0.5 leading-tight tabular-nums">Không có cọc cần hoàn</div>
           </button>
+        </div>
+        <div id="ops-web-box" class="hidden p-3 rounded-xl bg-stone-50 border border-brand-border space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold text-brand-ink">
+            <span>Đơn chờ xác nhận từ web</span>
+            <button type="button" id="ops-web-box-close" aria-label="Đóng" class="text-brand-muted hover:text-brand-ink font-bold text-sm leading-none">×</button>
+          </div>
+          <div id="ops-web-list" class="space-y-2"></div>
         </div>
         <div id="ops-orders-box" class="hidden p-3 rounded-xl bg-stone-50 border border-brand-border space-y-1.5">
           <div class="flex items-center justify-between text-xs font-bold text-brand-ink">
@@ -1006,6 +1020,70 @@ function amountDue(r) {
   if (/^chưa ck/i.test(st)) return total > 0 ? { amount: total } : null;
   return /^đã cọc/i.test(st) && total > 0 ? { amount: null } : null;
 }
+// ===== ĐƠN KHÁCH ĐẶT TRÊN WEB =====
+// LichWeb ghi đơn với tình trạng "Chưa CK" và thẻ dưới đây trong NOTE, kèm số tiền khách báo đã chuyển và link ảnh.
+const WEB_TAG = '[WEB CHỜ XÁC NHẬN]';
+function isWebWaiting(r) {
+  return !isCancelled(r) && /^chưa ck$/i.test(String(r.status || '').normalize('NFC').trim()) && String(r.note || '').normalize('NFC').indexOf(WEB_TAG) >= 0;
+}
+function webInfo(r) {
+  const t = String(r.note || '').normalize('NFC');
+  const get = function (re) { const m = t.match(re); return m ? m[1].trim() : ''; };
+  return {
+    amount: parseMoneyInput(get(/Khách gửi ảnh CK ([\d.]+)đ/)),
+    photo: get(/Ảnh: (https:\/\/[^\s"'<>]+)/),
+    film: get(/MUA FILM: (.+?), thu khi giao máy/),
+    security: get(/Thế chân bằng (.+?)\.(?= [A-ZĐƯẢ]|$)/),
+    warn: get(/CẦN XỬ LÝ: ([^.]+)\./),
+    regular: /KHÁCH QUEN/.test(t),
+    // phần Lan tự ghi thêm, ví dụ tripod, hắt sáng
+    extra: parseNote(t).text.replace(/\[WEB [^\]]*\]/, ' ').replace(/(KHÁCH QUEN|THUÊ DÀI NGÀY), web đã giảm \d+%\./, ' ').replace(/Khách gửi ảnh CK [\d.]+đ(, cần kiểm tra tiền vào)?\.?/, ' ')
+      .replace(/MUA FILM: .+?\(chưa nằm trong tiền thuê và tiền CK\)\./, ' ').replace(/Thế chân bằng (.+?)\.(?= [A-ZĐƯẢ]|$)/, ' ').replace(/CẦN XỬ LÝ: [^.]+\./, ' ').replace(/Ảnh: https:\/\/[^\s"'<>]+/, ' ').replace(/\s+/g, ' ').trim()
+  };
+}
+// Việc cần nhớ lúc giao máy của đơn web
+function webReminders(r) {
+  const w = webInfo(r);
+  return [w.extra ? 'Ghi chú: ' + w.extra : '', w.film ? 'Thu thêm film: ' + w.film : '', w.security ? 'Thế chân: ' + w.security : '', w.warn ? '⚠️ ' + w.warn : ''].filter(Boolean);
+}
+// Chữ khách ghi khi chuyển khoản: 2 chữ cuối của tên, không dấu
+function webPayName(r) {
+  return String(r.customerName || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9 ]+/g, ' ').trim().split(/\s+/).slice(-2).join(' ').toUpperCase();
+}
+function webRowHtml(r) {
+  const w = webInfo(r), idx = state.rentals.indexOf(r), total = Number(r.total) || 0;
+  const gear = [r.body, r.lens, r.acc1, r.acc2].filter(Boolean).join(' + ');
+  const late = parseDT(r.startDate, r.startTime, '00:00') < new Date();
+  return '<div class="p-3 rounded-xl bg-white border border-brand-border space-y-2">' +
+    '<button type="button" data-order-idx="' + idx + '" class="block w-full text-left space-y-0.5">' +
+    '<div class="font-bold text-sm">' + esc(r.customerName || 'Khách web') + (w.regular ? ' <span class="px-1.5 py-0.5 rounded bg-brand-okSoft text-brand-ok text-[10px] font-bold">Khách quen</span>' : '') + (r._local ? ' <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">Chưa lên Sheet</span>' : '') + '</div>' +
+    '<div class="text-xs text-brand-muted tabular-nums">' + esc(r.customerPhone || '') + '</div>' +
+    '<div class="text-xs font-semibold">' + esc(gear) + '</div>' +
+    '<div class="text-xs tabular-nums ' + (late ? 'text-brand-bad font-bold' : 'text-brand-muted') + '">' + esc(fmtDateVN(r.startDate) + ' ' + (r.startTime || '') + ' → ' + fmtDateVN(r.endDate) + ' ' + (r.endTime || '')) + (late ? ' (đã tới giờ nhận)' : '') + '</div>' +
+    webReminders(r).map(function (x) { return '<div class="text-xs text-brand-muted">' + esc(x) + '</div>'; }).join('') + '</button>' +
+    '<div class="flex items-end justify-between gap-2 pt-2 border-t border-brand-border"><div class="min-w-0"><div class="text-[11px] text-brand-muted">Tiền cần thấy trong tài khoản</div>' +
+    '<div class="text-lg font-extrabold text-brand-accent tabular-nums leading-tight">' + (w.amount ? fmtMoney(w.amount) : 'Coi ghi chú') + '</div>' +
+    '<div class="text-[11px] text-brand-muted">Nội dung có chữ <b class="text-brand-ink">' + esc(webPayName(r)) + '</b>' + (total > w.amount ? ' · tổng ' + fmtMoney(total) : '') + '</div></div>' +
+    (w.photo ? '<a href="' + esc(w.photo) + '" target="_blank" rel="noopener" class="shrink-0 px-3 py-2 rounded-lg border border-brand-border text-xs font-bold">Ảnh CK</a>' : '') + '</div>' +
+    '<div class="flex gap-2"><button type="button" data-webok-idx="' + idx + '" class="flex-1 min-h-[44px] px-3 rounded-xl text-sm font-bold bg-brand-ok text-white">✓ Đã nhận thanh toán</button>' +
+    '<button type="button" data-webno-idx="' + idx + '" class="shrink-0 min-h-[44px] px-3 rounded-xl text-xs font-bold bg-stone-100 text-brand-muted">Huỷ đơn</button></div></div>';
+}
+// Một lần bấm: đổi tình trạng, ghi số cọc vào ghi chú, đẩy lên Sheet. LichWeb thấy tình trạng đổi thì gửi biên nhận cho khách.
+function confirmWebPayment(r) {
+  const w = webInfo(r), total = Number(r.total) || 0;
+  if (!isWebWaiting(r)) return renderAll();
+  if (!w.amount) { showToast('Đơn này thiếu số tiền trong ghi chú, chạm vào đơn để sửa tay giúp nhé.', true); return; }
+  if (!confirm('Đã thấy ' + fmtMoney(w.amount) + ' của ' + (r.customerName || 'khách') + ' vào tài khoản?\n\nBấm OK là đơn qua Đơn đi và biên nhận tự gửi cho khách.')) return;
+  const full = total > 0 && w.amount >= total;
+  const n = parseNote(String(r.note).normalize('NFC').replace(WEB_TAG, '[WEB ĐÃ NHẬN TIỀN]').replace(', cần kiểm tra tiền vào.', '.'));
+  if (!full) n.hold = w.amount;
+  applyEdit(r, { status: full ? 'Đã CK full' : 'Đã cọc', note: buildNote(n) });
+  const left = state.rentals.filter(isWebWaiting).length;
+  if (!left) { state.opsPanel = 'depart'; document.getElementById('ops-date-input').value = r.startDate; } // hết đơn chờ thì mở luôn Đơn đi của ngày đó
+  renderAll();
+  if (saveSnapshot()) autoPush();
+}
+
 // Mọi chỉnh sửa đơn đều đi qua đây: nhớ bản gốc để đẩy đúng phần thay đổi lên Sheet
 function applyEdit(r, patch) {
   if (!r._local) { r._orig = Object.assign({}, r); r._local = 'edit'; }
@@ -1164,6 +1242,7 @@ async function syncFromSheet(showAlertModal, quiet) {
 
   try {
     const fullUrl = url + (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key);
+    const webBefore = state.rentals.filter(isWebWaiting).map(rentalKey);
     const push = await pushPending();
     const data = await readApi(await fetch(fullUrl));
     state.rentals = mergePending(Array.isArray(data.rentals) ? data.rentals : [], pendingRentals());
@@ -1186,7 +1265,9 @@ async function syncFromSheet(showAlertModal, quiet) {
     if (push.errors.length) throw new Error('chưa đẩy được ' + push.errors.length + ' mục — ' + push.errors[0]);
     const msg = (push.sent ? 'Đã đẩy ' + push.sent + ' mục về Sheet lúc ' : 'Đồng bộ thành công lúc ') + hhmm + ' (' + state.rentals.length + ' đơn).';
     if (statusEl) { statusEl.className = 'p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800'; statusEl.textContent = msg; }
-    if (!quiet || push.sent) showToast('✅ ' + msg);
+    const webNew = state.rentals.filter(function (r) { return isWebWaiting(r) && webBefore.indexOf(rentalKey(r)) < 0; }).length;
+    if (webNew) showToast('🌐 Có ' + webNew + ' đơn web mới chờ xác nhận tiền.');
+    else if (!quiet || push.sent) showToast('✅ ' + msg);
   } catch (err) {
     const msg = err instanceof TypeError ? 'Không kết nối được Sheet, dữ liệu vẫn lưu trên máy.' : 'Lỗi đồng bộ: ' + String(err.message || err);
     updateSyncBadge();
@@ -1223,7 +1304,7 @@ function orderRowHtml(r, actionHtml) {
     '<div class="font-bold text-xs">' + esc(cust) + (r._local ? ' <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9px] font-bold">' + (r._local === 'delete' ? 'Chờ xóa' : 'Chưa lên Sheet') + '</span>' : '') + '</div>' +
     '<div class="text-[11px] font-semibold">' + esc(gear) + '</div>' +
     '<div class="text-[11px] text-brand-muted tabular-nums">' + esc(fmtDateVN(r.startDate) + ' ' + (r.startTime || '') + ' → ' + fmtDateVN(r.endDate) + ' ' + (r.endTime || '')) + '</div>' +
-    '<div class="text-[11px] text-brand-muted">' + esc([r.status, fmtMoney(r.total), r.note].filter(Boolean).join(' · ')) + '</div>' +
+    '<div class="text-[11px] text-brand-muted">' + esc([r.status, fmtMoney(r.total), /\[WEB /.test(r.note || '') ? [isWebWaiting(r) ? 'Web, chờ xác nhận tiền' : 'Đơn từ web'].concat(webReminders(r)).join(' · ') : r.note].filter(Boolean).join(' · ')) + '</div>' +
     '</button>' + (actionHtml || '') + '</div>';
 }
 function showDeviceOrders(name, orders, range) {
@@ -1399,9 +1480,20 @@ function renderDailyOps() {
   const active = state.rentals.filter(function (r) { return !isCancelled(r); });
   const isPending = function (r) { return !isRefunded(r); };
 
-  const departList = active.filter(function (r) { return r.startDate === selectedDate; });
-  const returnList = active.filter(function (r) { return r.endDate === selectedDate; });
+  const webList = active.filter(isWebWaiting).sort(function (a, b) { return (a.startDate + a.startTime).localeCompare(b.startDate + b.startTime); });
+  const departList = active.filter(function (r) { return r.startDate === selectedDate && !isWebWaiting(r); });
+  const returnList = active.filter(function (r) { return r.endDate === selectedDate && !isWebWaiting(r); });
   const overdue = returnList.filter(isOverdue).length;
+
+  // Đơn web chờ xác nhận: hiện mọi ngày, không theo ngày đang chọn
+  const webCard = document.getElementById('ops-web-card'), webCount = document.getElementById('ops-web-count');
+  webCount.textContent = webList.length + ' đơn';
+  webCount.className = 'shrink-0 text-sm sm:text-base font-extrabold tabular-nums ' + (webList.length ? 'text-brand-accent' : 'text-brand-muted');
+  webCard.classList.toggle('border-brand-accent', !!webList.length);
+  webCard.classList.toggle('border-brand-border', !webList.length);
+  document.getElementById('ops-web-sub').textContent = webList.length ? 'Thấy tiền vào thì bấm xác nhận, đơn tự qua Đơn đi' : 'Không có đơn nào đang chờ';
+  document.getElementById('ops-web-box').classList.toggle('hidden', state.opsPanel !== 'web');
+  document.getElementById('ops-web-list').innerHTML = webList.map(webRowHtml).join('') || '<div class="text-center text-[11px] text-brand-muted py-3">Không có đơn nào.</div>';
 
   document.getElementById('ops-date-label').textContent = (selectedDate === todayStr ? 'Hôm nay, ' : 'Ngày ') + fmtDateVN(selectedDate) + ' — chạm ô để xem chi tiết';
   document.getElementById('ops-depart-count').textContent = departList.length + ' đơn';
@@ -2146,8 +2238,13 @@ function bindEvents() {
 
   // Bấm trong mọi danh sách đơn: mở sửa, đánh dấu hoàn cọc, đánh dấu nhận máy
   document.addEventListener('click', function (ev) {
-    const t = ev.target.closest('[data-order-idx],[data-refund-idx],[data-returned-idx],[data-paid-idx]');
+    const t = ev.target.closest('[data-webok-idx],[data-webno-idx],[data-order-idx],[data-refund-idx],[data-returned-idx],[data-paid-idx]');
     if (!t) return;
+    if (t.hasAttribute('data-webok-idx') || t.hasAttribute('data-webno-idx')) {
+      const ok = t.hasAttribute('data-webok-idx'), r = state.rentals[Number(t.getAttribute(ok ? 'data-webok-idx' : 'data-webno-idx'))];
+      if (r) { if (ok) confirmWebPayment(r); else cancelRental(r); }
+      return;
+    }
     if (t.hasAttribute('data-order-idx')) {
       const r = state.rentals[Number(t.getAttribute('data-order-idx'))];
       if (!r) return;
@@ -2179,12 +2276,13 @@ function bindEvents() {
     renderAll();
     if (saveSnapshot()) autoPush();
   });
-  [['ops-depart-card', 'depart'], ['ops-return-card', 'return'], ['ops-refund-card', 'refund']].forEach(function (x) {
+  [['ops-web-card', 'web'], ['ops-depart-card', 'depart'], ['ops-return-card', 'return'], ['ops-refund-card', 'refund']].forEach(function (x) {
     document.getElementById(x[0]).addEventListener('click', function () {
       state.opsPanel = state.opsPanel === x[1] ? '' : x[1];
       renderDailyOps();
     });
   });
+  document.getElementById('ops-web-box-close').addEventListener('click', function () { state.opsPanel = ''; renderDailyOps(); });
   document.getElementById('ops-orders-box-close').addEventListener('click', function () { state.opsPanel = ''; renderDailyOps(); });
   document.getElementById('modal-orders-new').addEventListener('click', function () {
     closeModal('modal-orders');
@@ -2490,6 +2588,7 @@ function init() {
   renderAll();
   autoSync();
   document.addEventListener('visibilitychange', function () { if (!document.hidden) autoSync(); });
+  setInterval(function () { if (!document.hidden && !state.syncing) autoSync(); }, 120000); // app đang mở thì 2 phút tự lấy đơn mới một lần
   window.addEventListener('pageshow', autoSync);
   window.addEventListener('online', function () { lastAutoSync = 0; autoSync(); });
 }
