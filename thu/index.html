@@ -21,7 +21,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 header .w{display:flex;align-items:center;gap:14px;height:60px}header img{height:38px;width:auto}
 header nav{margin-left:auto;display:flex;gap:4px;margin-right:-8px}header nav a{color:var(--ink);text-decoration:none;padding:10px 8px;min-height:44px;font-size:15px;white-space:nowrap}header nav a:hover{color:var(--o)}
 /* đầu trang: ảnh bìa fanpage Lens, hiện tối đa 520px để nét trên màn retina */
-.ud{display:flex;align-items:center;justify-content:space-evenly;gap:32px;margin:24px 0 0;padding:26px 32px;background:var(--be);color:#3d2a24;border-radius:44px 0 44px 0}.ud p{width:max-content;white-space:nowrap;font-size:18px;line-height:1.45}.ud .to{font:400 min(6.1vw,72px)/1.15 var(--t);color:#5a4038}
+.ud{display:flex;align-items:center;justify-content:space-evenly;gap:32px;margin:24px 0 0;padding:26px 32px;background:var(--be);color:#3d2a24;border-radius:44px 0 44px 0}.ud p{width:max-content;white-space:nowrap;font-size:18px;line-height:1.45}.hoac{display:block;position:relative;top:-.13em;text-align:center;font:400 27px/.78 Tay,cursive;color:#8a5a3c}.ud .to{font:400 min(6.1vw,72px)/1.15 var(--t);color:#5a4038}
 .hero{display:grid;grid-template-columns:1fr minmax(0,520px);gap:64px;align-items:center;padding-block:48px 20px}
 .hero p{margin:24px 0 32px;max-width:32em}
 @font-face{font-family:Tay;src:url(font/tay.woff2) format("woff2");font-display:swap}
@@ -99,7 +99,7 @@ footer{border-top:1px solid #3a2420;margin-top:72px}footer .w{display:grid;grid-
 <header><div class="w"><a href="#top" aria-label="Về trang đầu"><img src="img/logo.png" alt="Lens Fuji" width="52" height="46"></a>
 <nav aria-label="Danh mục"><a href="#may-anh">Máy ảnh</a><a href="#lens">Lens</a><a href="#phu-kien">Phụ kiện</a></nav></div></header>
 <main id="home">
-<p class="dtb" id="dtb" role="status" hidden></p><div class="w"><div class="ud" id="ud"><p class="to">Giảm 5% thêm</p><div><p>Cho đơn thuê từ 7 ngày trở lên</p><p>Khách iu quay lại sau 3 lần thuê</p></div></div></div>
+<p class="dtb" id="dtb" role="status" hidden></p><div class="w"><div class="ud" id="ud"><p class="to">Giảm 5% thêm</p><div><p>Cho đơn thuê từ 7 ngày trở lên</p><span class="hoac">hoặc</span><p>Khách iu quay lại sau 3 lần thuê</p></div></div></div>
 <div class="w hero"><div><h1>Hôm nay tình iu muốn chụp gì nè?</h1><p>Ưng máy nào thì bấm vô coi thử nhaaa. Lens ghi sẵn máy có flash hông, bao nhiêu màu giả lập, màu ảnh ra sao, máy nào có hình chụp rùi thì coi được luôn.</p><a class="btn" href="#may-anh">Coi máy liền nè</a></div>
 <figure class="bia"><img src="img/bia.jpg" alt="Máy Fujifilm gắn flash Godox hình cánh hoa trên bàn gỗ, phía sau là vườn cây và dây đèn buổi tối" width="1180" height="1170"><img class="lg" src="img/logo-mark.png" alt="Lens Fuji" width="360" height="317"><figcaption>Có những tối thiệt đẹp,<br>mình giữ lại bằng một tấm hình</figcaption></figure></div>
 <section class="w" id="moi"><div class="new"><h2>Khách iu hỏi, Lens rinh về rùi nè</h2><p>Tình iu nhắn gì Lens nghe hết đó. Mấy món mới này tụi Lens gấp rút bổ sung cho kịp mùa Tết, bấm vô coi thử nhaaa.</p><ul id="ml"></ul></div></section>
@@ -252,7 +252,7 @@ const tai=async moi=>{if(!moi&&kho&&Date.now()-khoLuc<3e4)return kho;const c=new
  try{const r=await(await fetch(API+'?action=lich',{signal:c.signal,cache:'no-store'})).json();if(!r.ok||!r.lich)throw 0;kho=r.lich;khoLuc=Date.now();return kho}finally{clearTimeout(h)}};
 // trạng thái một ngày: null là bận, '' là trống, hoặc 'từ 18:00' / 'tới 15:00'
 // hai dòng ưu đãi luôn rộng đúng bằng chữ "Giảm 5% thêm"
-function canUD(){const[t,...d]=$('ud').querySelectorAll('p'),W=t.getBoundingClientRect().width*(innerWidth>760?1:1.2);if(!W)return;d.forEach(e=>e.style.cssText='');const s=parseFloat(getComputedStyle(d[0]).fontSize),c=s*W/Math.max(...d.map(e=>e.getBoundingClientRect().width));d.forEach(e=>{e.style.fontSize=c+'px';const k=(W-e.getBoundingClientRect().width)/(e.textContent.length-1);e.style.letterSpacing=k+'px';e.style.marginRight=-k+'px'})}
+function canUD(){const[t,...d]=$('ud').querySelectorAll('p'),W=t.getBoundingClientRect().width*(innerWidth>760?1:1.2);if(!W)return;d.forEach(e=>e.style.cssText='');const s=parseFloat(getComputedStyle(d[0]).fontSize),c=s*W/Math.max(...d.map(e=>e.getBoundingClientRect().width));d.forEach(e=>{e.style.fontSize=c+'px';$('ud').querySelector('.hoac').style.fontSize=c*1.65+'px';const k=(W-e.getBoundingClientRect().width)/(e.textContent.length-1);e.style.letterSpacing=k+'px';e.style.marginRight=-k+'px'})}
 document.querySelectorAll('.the').forEach(e=>e.onclick=()=>{const k=e.getAttribute('aria-pressed')!=='true';e.setAttribute('aria-pressed',k);e.querySelector('.m1').setAttribute('aria-hidden',k);e.querySelector('.m2').setAttribute('aria-hidden',!k)});
 document.fonts.ready.then(canUD);document.fonts.addEventListener('loadingdone',canUD);addEventListener('load',canUD);addEventListener('resize',canUD);
 // câu giống nhau ở nhiều màu thì chỉ hiện một lần cho cả nhóm
