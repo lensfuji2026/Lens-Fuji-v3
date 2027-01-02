@@ -245,7 +245,7 @@ const NG=1440,MO=480,DONG=1320,DAI=14,
  ranh=(u,a,b)=>!u.some(([x,y])=>x<b&&y>a),coMay=(us,a,b)=>us.some(u=>ranh(u,a,b));
 const mau=id=>{const d0=Date.UTC(2027,0,1)/6e4;return MAU[id].map(u=>Object.entries(u).map(([d,v])=>{const s=d0+(d-1)*NG;return[s,v===1?s+NG:s+(+v.slice(0,2))*60+(+v.slice(3))]}))};
 let kho=null,khoLuc=0;
-const tai=async moi=>{if(!moi&&kho&&Date.now()-khoLuc<3e4)return kho;const c=new AbortController(),h=setTimeout(()=>c.abort(),25e3);
+const tai=async moi=>{if(!moi&&kho&&Date.now()-khoLuc<3e4)return kho;const c=new AbortController(),h=setTimeout(()=>c.abort(),55e3);
  try{const r=await(await fetch(API+'?action=lich',{signal:c.signal,cache:'no-store'})).json();if(!r.ok||!r.lich)throw 0;kho=r.lich;khoLuc=Date.now();return kho}finally{clearTimeout(h)}};
 // trạng thái một ngày: null là bận, '' là trống, hoặc 'từ 18:00' / 'tới 15:00'
 // hai dòng ưu đãi luôn rộng đúng bằng chữ "Giảm 5% thêm"
@@ -328,7 +328,7 @@ function lich(i){
   loi(l);if(l){(g?(a?$('ngoai').hidden?$('gn'):$('ngoai').lastChild:$('cal').querySelector('button:not(:disabled)')):!/\S\s+\S/.test(ten)?$('ten'):l===loiMail?$('mail'):l!==loiCoc?$('sdt'):!c?o.querySelector('[name=coc]'):!$('tsl').value?$('tsl'):$('tsm'))?.focus();return}
   const[x,y]=T(),don={id:i.id,nhan:iso(x),tra:iso(y),ten,sdt:so,coc:c,loai:c==='taisan'?$('tsl').value:'',mota:c==='taisan'?$('tsm').value.trim():''},fm=film();don.pk=pk();don.mail=$('mail').value.trim();if(FILM[i.id])don.film=fm.sl;
   let r;const n=$('gui');
-  if(API){n.disabled=true;n.textContent='Đang gửi...';r=await goi({action:'dat_lich',...don});if(!con())return;
+  if(API){n.disabled=true;n.textContent='Đang gửi...';r=await goiLi({action:'dat_lich',...don},n,'Đang giữ máy, mình chờ xíu nha...');if(!con())return;
    if(!r.ok){n.disabled=false;n.textContent='Gửi đặt lịch';
     if(r.ma==='KET'){a=b=0;us=null;await layLich(true);loi('Có bạn vừa giữ máy khoảng này mất rùi. Lịch mới nhất ở trên, tình iu chọn ngày khác nha.')}
     else loi(r.ma==='KETPK'?'Flash Godox có bạn khác thuê khoảng này rùi, tình iu bỏ chọn flash hoặc đổi ngày nha.':r.ma==='MANG'?'Mạng chập chờn, tình iu bấm gửi lại nha. Hông bị trùng đơn đâu.':r.ma==='NHIEU'?'Mình đang có vài đơn chờ xác nhận rùi, nhắn Lens để đặt thêm nha.':r.ma==='SAI'?'Lens coi lại thông tin chưa đúng, tình iu kiểm tra ngày giờ với số điện thoại nha.':'Lens chưa ghi được đơn, tình iu gửi lại hoặc nhắn Lens nha.');return}
@@ -337,6 +337,8 @@ function lich(i){
   chuyenKhoan(r,don,x,y,fm.chu)};
  const loiMail='Email để trống hoặc gõ thiếu rùi, coi lại giúp Lens nha.',mSai=()=>{const m=$('mail').value.trim();return!/^[^\s@,;:<>"'()\[\]\\]+@[^\s@,;:<>"'()\[\]\\]+\.[A-Za-z]{2,}$/.test(m)};
  const goi=async d=>{try{return await(await fetch(API,{method:'POST',body:JSON.stringify(d)})).json()}catch(e){return{ma:'MANG'}}};
+ // Sheet tính lại công thức có khi hơn một phút, điện thoại tự cắt kết nối ở khoảng 60 giây. Gọi lại cùng lệnh không ra đơn trùng.
+ const goiLi=async(d,n,chu)=>{const t0=Date.now(),h=setTimeout(()=>{n.textContent=chu},8e3);try{for(;;){const t=Date.now(),k=await goi(d);if((k.ma==='BAN'||k.ma==='MANG'&&Date.now()-t>1e4&&navigator.onLine)&&Date.now()-t0<3e5){await new Promise(f=>setTimeout(f,4e3));if(con())continue}return k}}finally{clearTimeout(h)}};
  const xong=(t,p)=>{$('fo').innerHTML=`<p class="ng" id="xong" tabindex="-1">${t}</p><p></p><div class="act"><a class="btn" href="${FB}" target="_blank" rel="noopener">Nhắn Lens</a></div>`;$('xong').nextElementSibling.textContent=p;$('xong').focus()};
  const doiTam=k=>{o.querySelectorAll('.ch button').forEach(z=>z.style.visibility=k?'hidden':'');$('cal').inert=k};
  // ---- bước chuyển khoản ----
@@ -354,7 +356,7 @@ ${r.theChan&&don.coc==='taisan'?'<p class="nho" style="margin:0 0 24px">Tài s�
   $('bo').onclick=()=>{clearInterval(dh);if(API)goi({action:'bo_giu',ma:r.ma});kho=null;const m=document.createElement('div');m.innerHTML=datLich(i);o.replaceWith(m.firstChild);lich(i);$('datlich').scrollIntoView()};
   $('guia').onclick=async()=>{if(!anh){loi('Tình iu chọn ảnh chuyển khoản trước nha.');$('anh').focus();return}
    if(!API){clearInterval(dh);xong('Khách sẽ thấy lịch được khoá ở bước này','Đây là bản xem thử nên ảnh và đơn chưa được gửi đi đâu hết.');return}
-   const n=$('guia');n.disabled=$('bo').disabled=true;n.textContent='Đang gửi ảnh...';const k=await goi({action:'gui_anh',ma:r.ma,anh:anh.split(',')[1]});if(!con())return;
+   const n=$('guia');n.disabled=$('bo').disabled=true;n.textContent='Đang gửi ảnh...';const k=await goiLi({action:'gui_anh',ma:r.ma,anh:anh.split(',')[1]},n,'Đang khoá lịch, có khi hơn 1 phút, đừng tắt trang nha...');if(!con())return;
    if(!k.ok){n.disabled=$('bo').disabled=false;n.textContent='Gửi ảnh, khoá lịch';loi(k.ma==='HET'?'Lượt đặt này hết hạn rùi. Nếu đã chuyển khoản, tình iu nhắn Lens kèm ảnh nha.':k.ma==='ANH'?'Ảnh này Lens hông đọc được, tình iu chụp màn hình rùi chọn lại nha.':'Chưa gửi được ảnh, tình iu bấm gửi lại nha. Hông bị trùng đơn đâu.');return}
    clearInterval(dh);kho=null;k.kiemTra?xong('Lens nhận ảnh rùi, nhưng máy vừa kín lịch','Ảnh tới sau khi hết giờ giữ tạm và có bạn khác đặt mất. Lens sẽ gọi số '+don.sdt+' để đổi máy, đổi ngày hoặc hoàn tiền cho mình.'):xong('Khoá lịch cho mình rùi nè','Lens sẽ kiểm tra khoản chuyển rùi gọi hoặc nhắn số '+don.sdt+' để xác nhận nha.'+(don.mail?' Chốt lịch xong biên nhận sẽ về '+don.mail+', hông thấy thì tình iu coi thử mục thư rác nha.':''))};
  }
